@@ -12,9 +12,9 @@ const ALLOWED_HOSTS = new Set([
 ]);
 
 const MIN_SEARCH_LEN = 3;
-/** Keep icon resolve snappy — long waits made the picker crawl after Nest restart. */
-const RESOLVE_TIMEOUT_MS = 1500;
-const FETCH_TIMEOUT_MS = 3000;
+/** Rust search/browse often take ~2s; sub-2s timeouts poison every icon into placeholders. */
+const RESOLVE_TIMEOUT_MS = 5000;
+const FETCH_TIMEOUT_MS = 10_000;
 
 /** Longest-first quote suffixes for stripping pair symbols to a base. */
 const QUOTE_SUFFIXES = [
@@ -48,6 +48,8 @@ interface MarketHit {
 interface IconPayload {
   body: Buffer;
   contentType: string;
+  /** False for soft-fail placeholders — must not be CDN/browser cached as final. */
+  cacheable: boolean;
 }
 
 /** Fetches CoinGecko icons server-side for same-origin browser display. */
@@ -100,9 +102,8 @@ export class AssetIconsService {
       this.logger.warn(
         `Asset icon unavailable for ${key}, using placeholder: ${String(err)}`,
       );
-      const placeholder = this.placeholderSvg(key);
-      this.memory.set(key, placeholder);
-      return placeholder;
+      // Do not cache failures — a cold/slow Rust would permanently gray every icon.
+      return this.placeholderSvg(key);
     }
   }
 
@@ -203,6 +204,7 @@ export class AssetIconsService {
       return {
         body: Buffer.from(response.data),
         contentType,
+        cacheable: true,
       };
     } catch (err) {
       this.logger.warn(`Asset icon fetch failed for ${url}: ${String(err)}`);
@@ -243,6 +245,7 @@ export class AssetIconsService {
     return {
       body: Buffer.from(svg, 'utf8'),
       contentType: 'image/svg+xml',
+      cacheable: false,
     };
   }
 }

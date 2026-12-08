@@ -36,9 +36,13 @@ export class AssetIconsController {
     @Param('base') base: string,
     @Res() res: Response,
   ): Promise<void> {
-    const { body, contentType } = await this.assetIcons.fetchByBase(base);
-    // Set cache only after success — never on error responses.
-    res.setHeader('Cache-Control', 'public, max-age=86400');
+    const { body, contentType, cacheable } =
+      await this.assetIcons.fetchByBase(base);
+    // Real icons: long cache. Placeholders: no-store so a later resolve can recover.
+    res.setHeader(
+      'Cache-Control',
+      cacheable ? 'public, max-age=86400' : 'no-store',
+    );
     res.type(contentType);
     res.send(body);
   }
