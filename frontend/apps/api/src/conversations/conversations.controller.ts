@@ -32,7 +32,7 @@ import {
 @ApiTags('conversations')
 @Controller('conversations')
 export class ConversationsController {
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(private readonly conversationsService: ConversationsService) {}
 
   /** Lists . */

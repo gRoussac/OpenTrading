@@ -38,10 +38,10 @@ function requireMarketType(marketType?: string): string {
 @ApiTags('markets')
 @Controller('markets')
 export class MarketsController {
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(private readonly marketsService: MarketsService) {}
 
-  /** Returns exchanges. */
+  /** Lists known exchanges, priming the Nest cache on first call. */
   @Get('exchanges')
   @ApiOperation({
     summary: 'List exchanges',
@@ -229,7 +229,7 @@ export class MarketsController {
     });
   }
 
-  /** Returns ohlc. */
+  /** Loads OHLC candles from the Rust backend for the requested market and interval. */
   @Get(':symbol/ohlc')
   @ApiOperation({
     summary: 'Get OHLC candles',
@@ -291,7 +291,7 @@ export class MarketsController {
     );
   }
 
-  /** Returns order book. */
+  /** Loads the order book snapshot from the Rust backend. */
   @Get(':symbol/orderbook')
   @ApiOperation({
     summary: 'Get order book depth',

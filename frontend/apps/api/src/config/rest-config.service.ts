@@ -12,7 +12,7 @@ export class RestConfigService {
   private readonly logger = new Logger(RestConfigService.name);
   readonly baseUrl: string;
 
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(private readonly config: ConfigService) {
     this.baseUrl = resolveRequiredUrl(
       'PGRST_URL',

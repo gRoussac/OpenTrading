@@ -23,7 +23,8 @@ help:
 	  '  lint-frontend / test-frontend     Frontend lint and unit tests' \
 	  '  metadata-check / version-check    Check metadata and versions' \
 	  '  check-license-headers / test-docs Check notices and documentation links' \
-	  '  doc / clean                       Generate Rust docs / clean build outputs' \
+	  '  doc / doc-open / doc-clean        API docs (rust+nest+wasm) / open / wipe' \
+	  '  clean                             Clean Cargo outputs and generated API docs' \
 	  '' \
 	  'Packaging and releases' \
 	  '  desktop-electron / desktop-tauri  Build installers for this host' \

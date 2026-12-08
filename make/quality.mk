@@ -3,6 +3,7 @@
 
 include make/quality/audit.mk
 include make/quality/coverage.mk
+include make/quality/doc.mk
 
 format:
 	cd backend && cargo fmt
@@ -55,9 +56,6 @@ ci-tauri: format-check-tauri check-tauri clippy-tauri test-tauri doc-tauri
 msrv:
 	cd backend && cargo +$(MSRV) check --workspace --all-targets --locked
 
-doc-check:
-	cd backend && RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --locked
-
 lint-frontend:
 	cd frontend && npm run lint:api && npm run lint:www
 
@@ -82,10 +80,5 @@ check-lint: format
 check:
 	cd backend && cargo check --workspace --all-targets --locked
 
-doc:
-	cd backend && cargo doc --workspace --no-deps --locked
-	@mkdir -p docs/api-rust
-	cp -r backend/target/doc/. docs/api-rust/
-
 .PHONY: format-check format-check-wasm format-check-tauri check-wasm test-wasm doc-wasm ci-wasm \
-	check-tauri clippy-tauri test-tauri doc-tauri ci-tauri msrv doc-check test-license-headers test-docs
+	check-tauri clippy-tauri test-tauri doc-tauri ci-tauri msrv test-license-headers test-docs

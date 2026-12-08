@@ -27,7 +27,7 @@ export class WatchlistService {
   private readonly logger = new Logger(WatchlistService.name);
   private readonly rustBaseUrl = this.rustBackendConfig.getBaseUrl();
 
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(
     private readonly rest: RestWatchlistService,
     private readonly httpService: HttpService,
@@ -39,7 +39,7 @@ export class WatchlistService {
     return this.userContext.userId;
   }
 
-  /** Returns watchlist. */
+  /** Returns the caller watchlist rows from PostgREST. */
   async getWatchlist(): Promise<WatchlistResponse> {
     try {
       return await this.rest.getWatchlist(this.userId);

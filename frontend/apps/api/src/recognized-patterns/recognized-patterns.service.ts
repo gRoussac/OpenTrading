@@ -21,7 +21,7 @@ import { UserContextService } from '../session/user-context.service';
 export class RecognizedPatternsService {
   private readonly logger = new Logger(RecognizedPatternsService.name);
 
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(
     private readonly rest: RestRecognizedPatternsService,
     private readonly userContext: UserContextService,

@@ -98,14 +98,14 @@ export class RestWatchlistService {
   private readonly logger = new Logger(RestWatchlistService.name);
   private readonly restBaseUrl = this.restConfigService.getBaseUrl();
 
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(
     private readonly http: HttpService,
     private readonly restConfigService: RestConfigService,
     private readonly marketsService: MarketsService,
   ) {}
 
-  /** Returns watchlist. */
+  /** Returns the caller watchlist rows from PostgREST. */
   async getWatchlist(userId: string): Promise<WatchlistResponse> {
     const response = await this.fetchWatchlistRows(userId);
     if (response.lists.length === 0) {
@@ -180,7 +180,7 @@ export class RestWatchlistService {
     }
   }
 
-  /** Returns watchlist lists. */
+  /** Returns watchlist list metadata from PostgREST. */
   async getWatchlistLists(userId: string): Promise<WatchlistList[]> {
     const headers = ACCEPT_JSON_HEADERS;
     const params = new URLSearchParams({

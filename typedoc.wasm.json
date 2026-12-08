@@ -1,0 +1,11 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "OpenTrading WASM",
+  "entryPoints": ["wasm/pkg/open_trading_wasm.d.ts"],
+  "out": "docs/api-wasm",
+  "excludePrivate": true,
+  "excludeExternals": true,
+  "readme": "none",
+  "disableSources": true,
+  "skipErrorChecking": true
+}

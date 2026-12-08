@@ -66,7 +66,7 @@ export class RestRecognizedPatternsService {
   private readonly logger = new Logger(RestRecognizedPatternsService.name);
   private readonly restBaseUrl = this.restConfigService.getBaseUrl();
 
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(
     private readonly http: HttpService,
     private readonly restConfigService: RestConfigService,

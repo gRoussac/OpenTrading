@@ -24,7 +24,7 @@ import { normalizeAlertDefinition } from './alert-normalize';
 export class AlertsService {
   private readonly logger = new Logger(AlertsService.name);
 
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(
     private readonly rest: RestAlertsService,
     private readonly userContext: UserContextService,

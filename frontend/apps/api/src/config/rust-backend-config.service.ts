@@ -12,7 +12,7 @@ export class RustBackendConfigService {
   private readonly logger = new Logger(RustBackendConfigService.name);
   readonly baseUrl: string;
 
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(private readonly config: ConfigService) {
     this.baseUrl = resolveRequiredUrl(
       'RUST_BACKEND_URL',

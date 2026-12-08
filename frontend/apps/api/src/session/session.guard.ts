@@ -19,7 +19,7 @@ const API_DOCS_PATH_PREFIX = `/${API_GLOBAL_PREFIX}/docs`;
 /** SessionGuard — public API. */
 @Injectable()
 export class SessionGuard implements CanActivate {
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(
     private readonly sessionService: SessionService,
     private readonly reflector: Reflector,

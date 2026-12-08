@@ -18,7 +18,7 @@ export interface SessionBootstrapResponse {
 @Controller('session')
 @Public()
 export class SessionController {
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(private readonly sessionService: SessionService) {}
 
   /** Ensures . */

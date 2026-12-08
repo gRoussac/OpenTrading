@@ -11,9 +11,22 @@ use crate::handler::OtMcpServer;
 
 /// Runs the MCP server over stdio (for process-based MCP clients).
 ///
+/// # Returns
+///
+/// `Ok(())` after the stdio session ends cleanly.
+///
 /// # Errors
 ///
 /// Returns an error if the MCP service fails to start or run.
+///
+/// # Examples
+///
+/// ```no_run
+/// # async fn demo() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+/// open_trading_mcp::run().await?;
+/// # Ok(())
+/// # }
+/// ```
 pub async fn run() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let server = OtMcpServer::new();
     let service = server.serve(stdio()).await?;
@@ -25,9 +38,22 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 ///
 /// Streamable HTTP: POST JSON-RPC, GET with `Mcp-Session-Id` for SSE.
 ///
+/// # Returns
+///
+/// Does not return on a successful serve loop until the listener stops.
+///
 /// # Errors
 ///
 /// Returns I/O error if bind or serve fails.
+///
+/// # Examples
+///
+/// ```no_run
+/// # async fn demo() -> std::io::Result<()> {
+/// open_trading_mcp::run_http().await?;
+/// # Ok(())
+/// # }
+/// ```
 pub async fn run_http() -> Result<(), std::io::Error> {
     let addr = shared::Config::load().mcp_listen_addr();
 

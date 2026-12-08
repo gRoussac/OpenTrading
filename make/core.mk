@@ -32,8 +32,12 @@ clean:
 	@cd backend && cargo clean
 	@echo "Cleaning wasm (cargo; keeping the committed pkg)..."
 	@cd wasm && cargo clean
-	@if [ -d docs/api-rust ]; then echo "Removing generated Rust docs..."; rm -rf docs/api-rust; fi
+	@if [ -d docs/api-rust ] || [ -d docs/api-nest ] || [ -d docs/api-wasm ]; then \
+		echo "Removing generated API docs..."; \
+		rm -rf docs/api-rust docs/api-nest docs/api-wasm; \
+	fi
 	@echo "Done. Build artifacts removed."
+
 
 .PHONY: test run run-mcp run-mcp-http build clean lint lint-frontend clippy clippy-backend clippy-wasm format \
 	desktop-dev desktop-build-frontend desktop-download-postgrest desktop-download-postgres \

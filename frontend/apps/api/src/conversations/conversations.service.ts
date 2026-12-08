@@ -14,7 +14,7 @@ import { UserContextService } from '../session/user-context.service';
 export class ConversationsService {
   private readonly logger = new Logger(ConversationsService.name);
 
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(
     private readonly rest: RestConversationsService,
     private readonly userContext: UserContextService,

@@ -13,7 +13,7 @@ import type { Request } from 'express';
 /** Request-scoped user id set by SessionGuard after JWT verification. */
 @Injectable({ scope: Scope.REQUEST })
 export class UserContextService {
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(@Inject(REQUEST) private readonly request: Request) {}
 
   /** User id. */

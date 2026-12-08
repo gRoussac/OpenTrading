@@ -59,9 +59,12 @@ unmaintained/unsound warnings that need dependency review.
 The container smoke test also checks the freshly initialized database schema.
 
 `make format` modifies backend files; `make format-check` only checks.
-`make doc` creates generated Rust API documentation in `docs/api-rust/`,
-which is ignored. `make clean` removes build outputs and generated Rust docs,
-not authored documentation or the committed `wasm/pkg/`.
+`make doc` builds generated API documentation under `docs/api-rust/`,
+`docs/api-nest/`, and `docs/api-wasm/` (HTML ignored; README stubs tracked).
+Open [`docs/index.html`](index.html) locally, or the hosted Pages site at
+[open-trading-ai.github.io/OpenTrading](https://open-trading-ai.github.io/OpenTrading/)
+after Pages is enabled. `make clean` removes build outputs and those generated
+API trees, not authored documentation or the committed `wasm/pkg/`.
 
 For frontend-specific commands, consult
 [`frontend/package.json`](../frontend/package.json); some E2E and scenario

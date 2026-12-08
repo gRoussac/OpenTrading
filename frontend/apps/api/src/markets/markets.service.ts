@@ -101,7 +101,7 @@ export class MarketsService {
   /** Cached once from Rust backend; exchanges effectively never change. */
   private exchangeCache: ExchangeEntryDto[] | null = null;
 
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(
     private readonly httpService: HttpService,
     private readonly rustBackendConfig: RustBackendConfigService,
@@ -302,7 +302,7 @@ export class MarketsService {
     }
   }
 
-  /** Returns ohlc. */
+  /** Loads OHLC candles from the Rust backend for the requested market and interval. */
   async getOhlc(
     symbol: string,
     interval: string,
@@ -366,7 +366,7 @@ export class MarketsService {
     }
   }
 
-  /** Returns order book. */
+  /** Loads the order book snapshot from the Rust backend. */
   async getOrderBook(
     symbol: string,
     exchangeId: number,

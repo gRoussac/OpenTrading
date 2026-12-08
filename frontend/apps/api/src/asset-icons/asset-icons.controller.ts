@@ -12,7 +12,7 @@ import { AssetIconsService } from './asset-icons.service';
 @Controller('asset-icons')
 @Public()
 export class AssetIconsController {
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(private readonly assetIcons: AssetIconsService) {}
 
   /**

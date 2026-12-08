@@ -29,7 +29,7 @@ import { TradingPlansService } from './trading-plans.service';
 @ApiTags('trading-plans')
 @Controller('trading-plans')
 export class TradingPlansController {
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(private readonly tradingPlansService: TradingPlansService) {}
 
   /** Lists . */

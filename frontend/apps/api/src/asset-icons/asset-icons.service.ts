@@ -57,7 +57,7 @@ export class AssetIconsService {
   private readonly inFlight = new Map<string, Promise<IconPayload>>();
   private readonly baseUrl: string;
 
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(
     private readonly http: HttpService,
     rustConfig: RustBackendConfigService,

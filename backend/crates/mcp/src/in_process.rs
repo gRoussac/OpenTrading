@@ -68,8 +68,28 @@ fn params_from_json<T: serde::de::DeserializeOwned>(args: &str) -> Result<T, Mcp
 
 /// Runs one tool by name with JSON arguments.
 ///
+/// # Arguments
+///
+/// * `name` — MCP tool name (for example `market_search`).
+/// * `arguments` — JSON object string of tool parameters; empty or `{}` for none.
+///
+/// # Returns
+///
+/// Text (or serialized structured content) from the tool result.
+///
 /// # Errors
+///
 /// Returns `McpError` on parse or tool failure.
+///
+/// # Examples
+///
+/// ```no_run
+/// # async fn demo() -> Result<(), rmcp::model::ErrorData> {
+/// let out = open_trading_mcp::run_tool("list_exchanges", "{}").await?;
+/// assert!(!out.is_empty());
+/// # Ok(())
+/// # }
+/// ```
 pub async fn run_tool(name: &str, arguments: &str) -> Result<String, McpError> {
     let rust_api = RustApiClient::from_env();
     let nest = NestClient::from_env();
@@ -330,6 +350,18 @@ fn schema_for_tool(name: &str) -> JsonValue {
 }
 
 /// Returns tool definitions for the LLM (same names/descriptions as [`TOOLS`]).
+///
+/// # Returns
+///
+/// One [`open_trading_llm::LlmToolDef`] per catalog entry, including JSON Schema
+/// for arguments.
+///
+/// # Examples
+///
+/// ```
+/// let defs = open_trading_mcp::get_tool_definitions();
+/// assert!(!defs.is_empty());
+/// ```
 #[must_use]
 pub fn get_tool_definitions() -> Vec<open_trading_llm::LlmToolDef> {
     TOOLS

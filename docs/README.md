@@ -70,6 +70,7 @@ exchange and AI features require external services or credentials.
 | Guide | What it covers |
 | --- | --- |
 | [Public docs site](https://docs.open-trading.dev) | Curated reference for get started, develop, MCP, security, releasing |
+| [API reference (GitHub Pages)](https://open-trading-ai.github.io/OpenTrading/) | Generated Rust, NestJS, and WASM TypeScript docs (`make doc`) |
 | [Local development](DEVELOPMENT.md) | Configuration, running services and troubleshooting |
 | [Make command guide](MAKE.md) | Common commands, side effects and cleanup |
 | [Database](DATABASE.md) | Fresh schema, persistent data and reset safety |

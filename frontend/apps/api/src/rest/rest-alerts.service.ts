@@ -43,7 +43,7 @@ export class RestAlertsService {
   private readonly logger = new Logger(RestAlertsService.name);
   private readonly restBaseUrl = this.restConfigService.getBaseUrl();
 
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(
     private readonly http: HttpService,
     private readonly restConfigService: RestConfigService,

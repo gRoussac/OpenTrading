@@ -21,7 +21,7 @@ type SessionCookieSameSite = 'lax' | 'strict' | 'none' | boolean;
 /** SessionService — public API. */
 @Injectable()
 export class SessionService {
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(private readonly jwtService: JwtService) {}
 
   /** Cookie flags from COOKIE_SECURE and COOKIE_SAME_SITE env. */

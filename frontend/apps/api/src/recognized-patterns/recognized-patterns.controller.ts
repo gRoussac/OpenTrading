@@ -29,7 +29,7 @@ import { RecognizedPatternsService } from './recognized-patterns.service';
 @ApiTags('recognized-patterns')
 @Controller('recognized-patterns')
 export class RecognizedPatternsController {
-  /** Constructs the instance. */
+  /** Wires Nest-injected collaborators for this provider. */
   constructor(
     private readonly recognizedPatternsService: RecognizedPatternsService,
   ) {}

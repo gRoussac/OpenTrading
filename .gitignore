@@ -68,9 +68,14 @@ desktop/tauri/src-tauri/resources/postgres/
 desktop/tauri/src-tauri/resources/postgres-template.tar.gz
 
 # =============================================================================
-# Generated Rust documentation (authored docs are tracked)
+# Generated API documentation (authored README stubs are tracked)
 # =============================================================================
-docs/api-rust/
+docs/api-rust/**
+!docs/api-rust/README.md
+docs/api-nest/**
+!docs/api-nest/README.md
+docs/api-wasm/**
+!docs/api-wasm/README.md
 
 # =============================================================================
 # Logs & local DB/cache

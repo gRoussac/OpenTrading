@@ -60,6 +60,7 @@ and AI features need external services or credentials.
 | Guide | What it covers |
 | --- | --- |
 | [Docs site](https://docs.open-trading.dev) | Curated reference (get started, develop, MCP, security, releasing) |
+| [API reference (GitHub Pages)](https://open-trading-ai.github.io/OpenTrading/) | Generated Rust, NestJS, and WASM TypeScript docs (`make doc`) |
 | [Local development](docs/DEVELOPMENT.md) | Configuration, running services, troubleshooting |
 | [Make commands](docs/MAKE.md) | Common targets, side effects, cleanup |
 | [Database](docs/DATABASE.md) | Schema, persistent data, reset safety |
