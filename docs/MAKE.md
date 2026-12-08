@@ -94,16 +94,13 @@ and `make ci-tauri` run the Rust project-specific CI checks and have distinct
 toolchain and OS prerequisites. `make metadata-check`,
 `make check-license-headers`, `make test-license-headers`, `make test-docs`
 and `make test-release` check repository metadata and tooling.
-`make doc` builds Rust rustdoc into `docs/api-rust/`, NestJS TypeDoc into
-`docs/api-nest/` (`make doc-api-nest`), and WASM TypeDoc into `docs/api-wasm/`
-(`make doc-api-wasm`). TypeDoc is a pinned `npx typedoc@…` from Make (not a
-frontend dependency); Nest docs need `frontend/node_modules` already installed.
-`make doc-check` (used by `make ci-backend`) runs rustdoc only, so Rust CI does
-not require a frontend install. Rustdoc warnings are denied; Nest TypeDoc treats
-warnings as errors. `make doc-open` opens [`docs/index.html`](index.html);
-`make doc-clean` removes the generated trees and restores README stubs. Hosted
-API docs: [open-trading-ai.github.io/OpenTrading](https://open-trading-ai.github.io/OpenTrading/).
-Details and audits are in [Contributing](CONTRIBUTING.md).
+`make doc` builds Rust / Nest / WASM API docs under `docs/api-*`.
+`make doc-pages` copies them into `target/gh-pages/` for CI Pages deploy.
+README stubs and the rustdoc redirect live in [`make/docs/`](../make/docs/).
+TypeDoc is pinned `npx typedoc@…`; Nest needs `frontend/node_modules`.
+`make doc-check` (Rust CI) is rustdoc only. Hosted API docs:
+[open-trading-ai.github.io/OpenTrading](https://open-trading-ai.github.io/OpenTrading/).
+See [Contributing](CONTRIBUTING.md).
 
 `make version-show`, `make version-set VERSION=x.y.z` and the version bump
 targets synchronize project versions and may resolve Cargo dependencies.

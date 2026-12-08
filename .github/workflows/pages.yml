@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Interchouette-ITC
 # SPDX-License-Identifier: BUSL-1.1
 #
-# GitHub Pages: rustdoc + Nest/WASM TypeDoc under docs/.
+# GitHub Pages: API references only (landing + api-rust/nest/wasm).
 
 name: pages
 
@@ -61,13 +61,13 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-docs-
 
-      - name: Build API docs
-        run: make doc
+      - name: Build Pages payload
+        run: make doc-pages
 
       - name: Deploy GitHub Pages
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
-          folder: docs
+          folder: target/gh-pages
           branch: gh-pages
           clean: true
           commit-message: "Deploy documentation for ${{ github.sha }}"
