@@ -4,6 +4,14 @@ Product MCP server: typed tools for external AI clients (stdio / HTTP) and the i
 
 **Public tool count:** keep in sync with `src/tool_catalog.rs` (currently **38**).
 
+## Local stack before tools
+
+MCP is not a substitute for the workstation. Start OpenTrading first (Docker,
+hybrid, or apps-only — see [local development](../../../docs/DEVELOPMENT.md)),
+then point this server at Nest (`OT_NEST_URL`, default `:3000`) and Rust
+(`OT_RUST_URL`, default `:2000`). Agent boot recipes for the hybrid stack live
+in the product Cursor skill `open-trading-dev-stack`.
+
 ## Layout
 
 | Path                  | Role                                                          |
@@ -78,23 +86,23 @@ OHLC + ticker → Nest-shaped level JSON (fixed %). Not the UI generate-plan act
 
 Calls Rust `POST /llm/trading-plan` — same finance + chat path as www AI chat with `request_plan=true`. No Nest persist.
 
-| MCP param                                          | Notes                                              |
-| -------------------------------------------------- | -------------------------------------------------- |
-| `symbol` / `timeframe` / `exchange_id`             | Required chart context                             |
-| `market_type` / `user_sentiment` / `message`       | Optional                                           |
-| `finance_provider` / `finance_model`               | Optional; else Rust env defaults                   |
-| `chat_provider` / `chat_model`                     | Optional; else Rust env defaults                   |
-| `openai_api_key` / `anthropic_api_key` / `ollama_base_url` | Optional credentials body fields          |
+| MCP param                                                  | Notes                            |
+| ---------------------------------------------------------- | -------------------------------- |
+| `symbol` / `timeframe` / `exchange_id`                     | Required chart context           |
+| `market_type` / `user_sentiment` / `message`               | Optional                         |
+| `finance_provider` / `finance_model`                       | Optional; else Rust env defaults |
+| `chat_provider` / `chat_model`                             | Optional; else Rust env defaults |
+| `openai_api_key` / `anthropic_api_key` / `ollama_base_url` | Optional credentials body fields |
 
 **Result JSON:** `analysis`, `plan`, `chat` (same shape as the UI path).
 
 ## LLM catalog tools
 
-| Tool                 | Backend                         | Notes                                      |
-| -------------------- | ------------------------------- | ------------------------------------------ |
-| `list_llm_providers` | Rust `GET /llm/providers`       | Provider ids for plan / pattern model knobs |
-| `list_llm_models`    | Rust `POST /llm/{provider}/models` | Optional credentials in body            |
-| `list_ollama_models` | Rust `GET /llm/ollama/models`   | Local Ollama tags                          |
+| Tool                 | Backend                            | Notes                                       |
+| -------------------- | ---------------------------------- | ------------------------------------------- |
+| `list_llm_providers` | Rust `GET /llm/providers`          | Provider ids for plan / pattern model knobs |
+| `list_llm_models`    | Rust `POST /llm/{provider}/models` | Optional credentials in body                |
+| `list_ollama_models` | Rust `GET /llm/ollama/models`      | Local Ollama tags                           |
 
 ## `recognize_pattern` param parity (www AI chat)
 
@@ -131,11 +139,11 @@ Mirror Nest `frontend/apps/api/src/watchlist` (`/api/watchlist…`). Same Nest s
 
 ### Cursor / Claude Desktop
 
-| Client         | How                                                                     |
-| -------------- | ----------------------------------------------------------------------- |
-| Cursor         | Configure the built binary in the client's MCP settings                 |
-| Claude Desktop | Configure the built binary in the client's MCP settings                 |
-| MCP Inspector  | `make run-mcp-http` + Streamable HTTP `http://localhost:8181`           |
+| Client         | How                                                           |
+| -------------- | ------------------------------------------------------------- |
+| Cursor         | Configure the built binary in the client's MCP settings       |
+| Claude Desktop | Configure the built binary in the client's MCP settings       |
+| MCP Inspector  | `make run-mcp-http` + Streamable HTTP `http://localhost:8181` |
 
 See the [backend guide](../../README.md#testing-the-mcp-server) for a
 configuration example and MCP Inspector instructions.

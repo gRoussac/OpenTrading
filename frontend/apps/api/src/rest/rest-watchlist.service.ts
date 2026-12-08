@@ -65,7 +65,7 @@ const DEFAULT_LIST_SYMBOLS = [
   { symbol: 'BTCUSDT', exchange_id: 3 },
   { symbol: 'BTCUSDT', exchange_id: 2 },
   { symbol: 'ETHUSDT', exchange_id: 1 },
-  { symbol: 'XMRUSDT', exchange_id: 2 },
+  { symbol: 'SOLUSDT', exchange_id: 2 },
 ] as const;
 
 function normalizeMarketType(value: string | null | undefined): string {

@@ -6,7 +6,9 @@
     class="modal-backdrop fade show"
     [attr.role]="dismissible() ? 'button' : null"
     [attr.tabindex]="dismissible() ? 0 : null"
-    (click)="dismissible() ? onCloseButton() : null"
+    (pointerdown)="onOverlayPointerDown($event)"
+    (pointerup)="onOverlayPointerUp($event)"
+    (pointercancel)="onOverlayPointerCancel()"
     (keydown.enter)="dismissible() ? onCloseButton() : null"
     (keydown.space)="
       dismissible() ? onCloseButton() : null; $event.preventDefault()
@@ -18,9 +20,9 @@
     tabindex="0"
     role="dialog"
     [attr.aria-labelledby]="fullscreen() ? null : titleId()"
-    (click)="onOuterClick($event)"
-    (keydown.enter)="onOuterClick($event)"
-    (keydown.space)="onOuterClick($event); $event.preventDefault()"
+    (pointerdown)="onOverlayPointerDown($event)"
+    (pointerup)="onOverlayPointerUp($event)"
+    (pointercancel)="onOverlayPointerCancel()"
   >
     <div
       class="modal-dialog"
@@ -28,7 +30,6 @@
       [class.modal-dialog--large]="dialogSize() === 'large'"
       role="document"
       tabindex="0"
-      (click)="$event.stopPropagation()"
       (keydown)="$event.stopPropagation()"
     >
       <div

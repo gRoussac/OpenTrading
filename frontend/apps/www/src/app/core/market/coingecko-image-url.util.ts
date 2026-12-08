@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Interchouette-ITC
 // SPDX-License-Identifier: BUSL-1.1
 
+import { symbolToBase } from './asset-name.util';
+
 /**
  * Rewrites CoinGecko icon URLs to assets.coingecko.com /small/ without query.
  */
@@ -24,15 +26,20 @@ export function normalizeCoinGeckoImageUrl(
     .replace('/large/', '/small/');
 }
 
-/** Absolute same-origin icon URL for a base symbol (no third-party host in the request). */
+/**
+ * Absolute same-origin icon URL for a base asset symbol.
+ * Pair-looking inputs (e.g. AVAXBRL) are reduced via symbolToBase first.
+ * Uses `/img/:base` so clients are not stuck on a previously cached 404 for
+ * the legacy `/asset-icons/:base` path.
+ */
 export function assetIconSrcForBase(
   base: string | null | undefined,
 ): string | null {
-  const key = (base || '').trim().toUpperCase();
+  const key = symbolToBase((base || '').trim().toUpperCase());
   if (!key || !/^[A-Z0-9]+$/.test(key)) {
     return null;
   }
-  const relative = `api/asset-icons/${encodeURIComponent(key)}`;
+  const relative = `api/asset-icons/img/${encodeURIComponent(key)}`;
   if (typeof document === 'undefined') {
     return `/${relative}`;
   }

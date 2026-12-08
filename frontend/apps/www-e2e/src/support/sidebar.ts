@@ -497,8 +497,8 @@ export function assertWatchlistFiveAssetsVisible(): void {
         'ETHUSDT visible 1 time',
       ).to.eq(1);
       expect(
-        texts.filter((t) => t.includes('XMRUSDT')).length,
-        'XMRUSDT visible 1 time',
+        texts.filter((t) => t.includes('SOLUSDT')).length,
+        'SOLUSDT visible 1 time',
       ).to.eq(1);
     });
 }
@@ -566,8 +566,8 @@ export function assertWatchlistTwoAssetsVisible(): void {
         'ETHUSDT not visible at list floor',
       ).to.eq(0);
       expect(
-        texts.filter((t) => t.includes('XMRUSDT')).length,
-        'XMRUSDT not visible at list floor',
+        texts.filter((t) => t.includes('SOLUSDT')).length,
+        'SOLUSDT not visible at list floor',
       ).to.eq(0);
     });
   cy.get(SEL.watchlistRow)

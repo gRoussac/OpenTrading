@@ -184,13 +184,13 @@ const FAKE_SEARCH_HITS = [
     base_name: 'Solana',
   },
   {
-    symbol: 'XMRUSDT',
-    exchange_id: 1,
-    exchange: 'Binance',
-    base: 'XMR',
+    symbol: 'SOLUSDT',
+    exchange_id: 2,
+    exchange: 'Kucoin',
+    base: 'SOL',
     quote: 'USDT',
     market_type: 'spot',
-    base_name: 'Monero',
+    base_name: 'Solana',
   },
 ];
 

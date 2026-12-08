@@ -70,7 +70,7 @@ export class AssetImageCacheService {
   registerHits(hits: readonly MarketSearchHit[]): void {
     let changed = false;
     for (const hit of hits) {
-      const base = normalizeBase(hit.base ?? hit.symbol);
+      const base = normalizeBase(hit.base ?? symbolToBase(hit.symbol));
       if (!base) continue;
       const url = normalizeCoinGeckoImageUrl(
         hit.base_image_url?.trim() || null,
@@ -250,7 +250,7 @@ export class AssetImageCacheService {
 }
 
 function normalizeBase(base: string): string {
-  const trimmed = (base || '').trim().toUpperCase();
+  const trimmed = symbolToBase((base || '').trim().toUpperCase());
   if (trimmed) return trimmed;
   return '';
 }

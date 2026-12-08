@@ -5,10 +5,6 @@
   <div class="detail detail--empty">
     <p class="detail__empty-text">Select a symbol from the watchlist</p>
   </div>
-} @else if (hasError()) {
-  <div class="detail detail--error">
-    <p class="detail__error-text">{{ errorMessage() }}</p>
-  </div>
 } @else {
   <div class="detail detail--content">
     <div
@@ -35,7 +31,13 @@
         </div>
       </button>
     </div>
-    @if (isLoading()) {
+    @if (hasError()) {
+      @if (expanded()) {
+        <div class="detail detail--error">
+          <p class="detail__error-text">{{ errorMessage() }}</p>
+        </div>
+      }
+    } @else if (isLoading()) {
       @if (expanded()) {
         <div
           class="detail__loading-block"

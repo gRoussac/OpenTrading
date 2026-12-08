@@ -550,6 +550,18 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       }
       this.clampExpandedOrderbookHeight(page, pageHeightPx);
+      // CSS minmax(0, 1fr) can still paint a mid gap when rem floor is 0.
+      // Fold painted leftover into the book so the void under bids disappears.
+      if (!this.detailResizing && !this.layoutResizing()) {
+        const paintedMid = this.measureObLeftoverRem(page);
+        if (paintedMid > LAYOUT_NEAR_ZERO_REM) {
+          this.orderbookHeightRem.set(this.orderbookHeightRem() + paintedMid);
+          this.obLeftoverRem.set(0);
+          page.style.setProperty(CSS_OB_LEFTOVER, '0rem');
+          this.paintOrderbookSlotCss(page);
+          this.clampExpandedOrderbookHeight(page, pageHeightPx);
+        }
+      }
     }
 
     this.fitStackToPage(page, pageHeightPx);

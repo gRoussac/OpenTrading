@@ -7,7 +7,8 @@ services:
     image: postgrest/postgrest:latest
     ports:
       - "2345:2345"
-    restart: always
+    # Manual only — do not resurrect on Docker/daemon boot
+    restart: "no"
     environment:
       PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD_REST:-dev-secret-postgrest}@localhost:5433/open_trading
       PGRST_DB_SCHEMA: public

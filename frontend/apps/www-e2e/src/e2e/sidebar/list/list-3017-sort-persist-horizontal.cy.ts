@@ -53,7 +53,7 @@ describe('sidebar / list / list-3017 sort persist horizontal', () => {
     cy.get(SEL.watchlistRow)
       .first()
       .should(($row) => {
-        expect($row.text()).to.include('XMRUSDT');
+        expect($row.text()).to.include('SOLUSDT');
       });
 
     cy.reload();
@@ -72,7 +72,7 @@ describe('sidebar / list / list-3017 sort persist horizontal', () => {
     cy.get(SEL.watchlistRow)
       .first()
       .should(($row) => {
-        expect($row.text()).to.include('XMRUSDT');
+        expect($row.text()).to.include('SOLUSDT');
       });
 
     // Restore default asc for later specs sharing DB/session state.

@@ -28,20 +28,21 @@ folder holds the in-repo guides below.
 
 ## Choose how to run it
 
-| I want to… | Start here |
-| --- | --- |
-| Try without installing | [Hosted demo](https://demo.open-trading.ai) |
-| Run the self-hosted application | [Docker quick start](#get-started) |
-| Install a desktop application | [Electron](../desktop/electron/README.md) or [Tauri](../desktop/tauri/README.md); see [release platforms](RELEASING.md) |
-| Work on the web application or APIs | [Local development](DEVELOPMENT.md) and [frontend guide](../frontend/README.md) |
-| Understand the database and upgrades | [Database guide](DATABASE.md) |
+| I want to… | Start here | UI |
+| --- | --- | --- |
+| Try without installing | [Hosted demo](https://demo.open-trading.ai) | — |
+| Run everything in Docker | [Docker mode](DEVELOPMENT.md#mode-docker-complete-stack) | `:8080` |
+| Develop Angular / Nest / Rust (hybrid) | [Hybrid mode](DEVELOPMENT.md#mode-hybrid-recommended-for-code) | `:4200` |
+| Data containers already up | [Apps only](DEVELOPMENT.md#mode-apps-only) | `:4200` |
+| Install a desktop application | [Electron](../desktop/electron/README.md) or [Tauri](../desktop/tauri/README.md); see [release platforms](RELEASING.md) | — |
+| Understand the database and upgrades | [Database guide](DATABASE.md) | — |
 
-## Get started
+Full recipes, ports, stop/clean commands, and “do not mix modes” notes live in
+[local development](DEVELOPMENT.md).
 
-For a local evaluation, install Docker, Docker Compose and GNU Make, then run
-these commands from the repository root. This builds the image locally and
-may take some time. The defaults are **development-only**: change credentials
-and configure the deployment before exposing it to an untrusted network.
+## Get started (Docker evaluation)
+
+Install Docker, Docker Compose and GNU Make. From the repository root:
 
 ```sh
 test -f frontend/.env || cp frontend/.env.example frontend/.env
@@ -49,13 +50,11 @@ test -f backend/.env || touch backend/.env
 make docker-run-dev
 ```
 
-Open [http://localhost:8080](http://localhost:8080). In another terminal,
-check `curl http://localhost:8080/api/health` and
-`curl http://localhost:8080/trading/health`. Press Ctrl+C and run
-`make docker-stop-dev` to stop the stack. The PostgreSQL volume persists;
-**`make docker-clean-dev` deletes it and all its data**. The first startup,
-configuration, troubleshooting and background mode are covered in
-[local development](DEVELOPMENT.md).
+Open [http://localhost:8080](http://localhost:8080). Check
+`curl http://localhost:8080/api/health` and
+`curl http://localhost:8080/trading/health`. Stop with `make docker-stop-dev`
+(volume kept). **`make docker-clean-dev` deletes the volume.** For hybrid or
+apps-only development, use [local development](DEVELOPMENT.md).
 
 ## How it fits together
 

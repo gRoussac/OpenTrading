@@ -127,11 +127,6 @@ impl BinanceClient {
 #[async_trait::async_trait]
 impl TickerBySymbol for BinanceClient {
     async fn ticker_for_symbol(&self, symbol: &str) -> Result<Ticker24h, ExchangeError> {
-        let trading = self.usdt_symbols().await?;
-        if !trading.iter().any(|i: &String| i == symbol) {
-            return Err(ExchangeError::Api(format!("Symbol {symbol} not listed")));
-        }
-
         let ticker = self
             .ticker_24h(Some(symbol))
             .await?

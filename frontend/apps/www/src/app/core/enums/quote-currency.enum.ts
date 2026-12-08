@@ -18,6 +18,9 @@ export enum QuoteCurrency {
   Eur = 'EUR',
   Gbp = 'GBP',
   Aud = 'AUD',
+  Try = 'TRY',
+  Brl = 'BRL',
+  Idr = 'IDR',
   Usd = 'USD',
 }
 
@@ -41,6 +44,9 @@ export const QUOTE_CURRENCIES_PARSE_ORDER: readonly QuoteCurrency[] = [
   QuoteCurrency.Eur,
   QuoteCurrency.Gbp,
   QuoteCurrency.Aud,
+  QuoteCurrency.Try,
+  QuoteCurrency.Brl,
+  QuoteCurrency.Idr,
   QuoteCurrency.Usd,
 ];
 

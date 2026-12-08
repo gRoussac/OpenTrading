@@ -28,13 +28,19 @@ describe('normalizeCoinGeckoImageUrl', () => {
 describe('assetIconSrcForBase', () => {
   it('builds a same-origin path with no third-party host', () => {
     const src = assetIconSrcForBase('xmr');
-    expect(src).toMatch(/\/api\/asset-icons\/XMR$/);
+    expect(src).toMatch(/\/api\/asset-icons\/img\/XMR$/);
     expect(src).not.toMatch(/coingecko/i);
   });
 
-  it('rejects empty or invalid bases', () => {
+  it('rejects empty or slash pairs; strips quote suffixes', () => {
     expect(assetIconSrcForBase('')).toBeNull();
     expect(assetIconSrcForBase('XMR/USDT')).toBeNull();
+    expect(assetIconSrcForBase('AVAXBRL')).toMatch(
+      /\/api\/asset-icons\/img\/AVAX$/,
+    );
+    expect(assetIconSrcForBase('SOLUSDT')).toMatch(
+      /\/api\/asset-icons\/img\/SOL$/,
+    );
   });
 });
 
@@ -44,7 +50,7 @@ describe('toDisplayAssetImageUrl', () => {
       'https://coin-images.coingecko.com/coins/images/69/large/monero_logo.png',
       'XMR',
     );
-    expect(src).toMatch(/\/api\/asset-icons\/XMR$/);
+    expect(src).toMatch(/\/api\/asset-icons\/img\/XMR$/);
     expect(src).not.toMatch(/coingecko/i);
   });
 });

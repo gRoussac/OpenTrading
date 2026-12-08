@@ -2,7 +2,13 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { HttpService } from '@nestjs/axios';
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  BadGatewayException,
+  GatewayTimeoutException,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { firstValueFrom } from 'rxjs';
 import { RustBackendConfigService } from '../config/rust-backend-config.service';
 
@@ -84,11 +90,7 @@ export interface ExchangeEntryDto {
   };
   trade_url_template?: string;
   symbol_format?:
-    | 'concat'
-    | 'hyphen'
-    | 'slash'
-    | 'lowercase_slash'
-    | 'underscore';
+    'concat' | 'hyphen' | 'slash' | 'lowercase_slash' | 'underscore';
 }
 
 /** MarketsService — public API. */
@@ -231,7 +233,11 @@ export class MarketsService {
     }
   }
 
-  /** Fetches raw ticker from Rust backend (no 24h percent change). */
+  /**
+   * Fetches raw ticker from Rust backend (no 24h percent change).
+   * Returns null only for a real upstream 404. 502/503/timeouts throw so
+   * callers do not collapse exchange outages into "Market not found".
+   */
   async getMarketBySymbol(
     symbol: string,
     exchangeId: number,
@@ -257,19 +263,39 @@ export class MarketsService {
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } })?.response
         ?.status;
+      const upstreamBody = (err as { response?: { data?: unknown } })?.response
+        ?.data;
+      const upstreamMessage =
+        upstreamBody &&
+        typeof upstreamBody === 'object' &&
+        upstreamBody !== null &&
+        'error' in upstreamBody &&
+        typeof (upstreamBody as { error: unknown }).error === 'string'
+          ? (upstreamBody as { error: string }).error
+          : undefined;
       if (status === 404) return null;
-      if (status === 502 || status === 503) {
+      if (status === 502) {
         this.logger.warn(
-          `Market ${symbol} exchange_id=${exchangeId}: upstream ${status}`,
+          `Market ${symbol} exchange_id=${exchangeId}: upstream 502`,
         );
-        return null;
+        throw new BadGatewayException(
+          upstreamMessage ?? 'Exchange upstream failed',
+        );
+      }
+      if (status === 503) {
+        this.logger.warn(
+          `Market ${symbol} exchange_id=${exchangeId}: upstream 503`,
+        );
+        throw new ServiceUnavailableException(
+          upstreamMessage ?? 'Exchange upstream unavailable',
+        );
       }
       const code = (err as { code?: string })?.code;
       if (code === 'ECONNABORTED') {
         this.logger.warn(
-          `Market ${symbol} exchange_id=${exchangeId}: upstream timeout (silenced)`,
+          `Market ${symbol} exchange_id=${exchangeId}: upstream timeout`,
         );
-        return null;
+        throw new GatewayTimeoutException('Exchange upstream timeout');
       }
       this.logger.error(`Market ${symbol} exchange_id=${exchangeId}: ${err}`);
       throw err;

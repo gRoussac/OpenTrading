@@ -212,7 +212,8 @@
 .widgetbar-page--resizable {
   overflow: hidden;
   min-height: 0;
-  isolation: isolate;
+  /* Do not set isolation:isolate — it traps position:fixed modals (Add Symbol)
+     under the chart stacking context. Widget z-index stays local via position. */
   background: var(--app-chart-bg);
 
   .widgetbar-widget-watchlist {
@@ -260,11 +261,12 @@
     background: transparent;
   }
 
+  /* position:relative only — do NOT set z-index here. A z-index creates a
+     stacking context that traps Add Symbol (position:fixed) under OB/details. */
   .widgetbar-widget-watchlist,
   .widgetbar-widget-orderbook,
   .widgetbar-widget-detail {
     position: relative;
-    z-index: 1;
   }
 
   .widgetbar-widget-orderbook {
@@ -281,7 +283,8 @@
   .widgetbar-ob-leftover {
     min-height: var(--ob-leftover-rem, 0rem);
     pointer-events: none;
-    background: transparent;
+    /* Match page chart-bg so 1fr slack never flashes as a foreign strip. */
+    background: var(--app-chart-bg);
   }
 
   .widgetbar-info-leftover {

@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { interval, Subscription } from 'rxjs';
 import { skip, mergeMap } from 'rxjs/operators';
 import {
@@ -150,6 +151,30 @@ export class DetailComponent {
 
   private static selectionLoadKey(sel: DetailSelection): string {
     return `${sel.symbol}|${sel.exchangeId}|${sel.marketType}`;
+  }
+
+  /** Maps HTTP / unknown ticker failures to a short panel message. */
+  private static formatTickerError(err: unknown): string {
+    if (err instanceof HttpErrorResponse) {
+      const body = err.error;
+      if (body && typeof body === 'object') {
+        const message =
+          'message' in body && typeof body.message === 'string'
+            ? body.message
+            : 'error' in body && typeof body.error === 'string'
+              ? body.error
+              : null;
+        if (message) return message;
+      }
+      if (err.status === 404) return 'Market not found for this exchange';
+      if (err.status === 502 || err.status === 503) {
+        return 'Exchange data temporarily unavailable';
+      }
+      if (err.status === 504) return 'Exchange request timed out';
+      if (err.status > 0) return `Failed to load details (${err.status})`;
+    }
+    if (err instanceof Error && err.message) return err.message;
+    return 'Failed to load details';
   }
 
   private static matchesWatchlistSelection(
@@ -342,29 +367,8 @@ export class DetailComponent {
       }
 
       const key = DetailComponent.selectionLoadKey(sel);
-      const restOnly =
-        this.watchlistService.isForceRestMode() ||
-        !this.watchlistService.isStreamConnected();
-      const canFetch =
-        restOnly ||
-        this.watchlistService.isSymbolReceivedFromStream(
-          sel.symbol,
-          sel.exchangeId,
-          sel.marketType,
-        );
-
-      if (!canFetch) {
-        if (this.lastSubscribedKey === key) {
-          return;
-        }
-        this.tickerLoadSub?.unsubscribe();
-        this.tickerLoadSub = null;
-        this.ticker.set(null);
-        this.errorMessage.set(null);
-        this.loading.set(true);
-        return;
-      }
-
+      // Always REST-fetch detail ticker. Gating on watchlist stream receipt left
+      // the panel blank after symbol switches when the stream tick lagged or missed.
       if (
         this.lastSubscribedKey === key &&
         this.tickerLoadSub &&
@@ -405,9 +409,10 @@ export class DetailComponent {
               bootDiagnostics.mark('detail_first_data');
             }
           },
-          error: (err) => {
+          error: (err: unknown) => {
             this.loading.set(false);
-            this.errorMessage.set(err?.message ?? 'Failed to load details');
+            this.ticker.set(null);
+            this.errorMessage.set(DetailComponent.formatTickerError(err));
           },
         });
     });

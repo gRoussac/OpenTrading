@@ -3,8 +3,8 @@
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { API_PREFIX } from '../constants/api.constants';
 import type { MarketType } from './market-type.util';
 
@@ -94,10 +94,7 @@ export class DetailService {
           market_type: marketType,
         },
       })
-      .pipe(
-        map((payload) => this.toDetailTicker(payload)),
-        catchError(() => of(null)),
-      );
+      .pipe(map((payload) => this.toDetailTicker(payload)));
   }
 
   private toDetailTicker(p: DetailTickerPayload): DetailTicker {
