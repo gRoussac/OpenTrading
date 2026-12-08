@@ -28,45 +28,31 @@ the three host apps again. Same Hybrid stack → same UI **`:4200`**.
 SQL and PostgREST start only when you run them. They do **not** restart on
 machine boot.
 
-```text
-  Two local stacks — pick one. Do not mix.
+```mermaid
+flowchart TB
+  subgraph hybrid [Hybrid_UI_4200]
+    angular[Angular_host]
+    nest[Nest_host_3000]
+    rust[Rust_host_2000]
+    sql[Postgres_5433]
+    rest[PostgREST_2345]
+    angular --> nest --> rust
+    rust --> sql
+    nest --> rest
+  end
 
-  ┌─ Hybrid (develop) ─────────────────────────────────────────┐
-  │  Browser ──► localhost:4200  Angular (host)                │
-  │                 │                                          │
-  │                 ▼                                          │
-  │            Nest :3000 (host)                               │
-  │                 │                                          │
-  │                 ▼                                          │
-  │            Rust :2000 (host)                               │
-  │                 │                                          │
-  │                 ▼                                          │
-  │   Docker data:  Postgres :5433   PostgREST :2345           │
-  │                                                            │
-  │  First time / cold data:  make docker-run                  │
-  │    (or: docker-build-sql → docker-run-sql → docker-run-rest)│
-  │  Host apps (3 terminals): make run · start:api · start:www │
-  │  Later session, data still up: start only the 3 host apps  │
-  │    (“apps only” shortcut — still this stack, still :4200)  │
-  └────────────────────────────────────────────────────────────┘
+  subgraph docker [CompleteDocker_UI_8080]
+    allInOne[nginx_Nest_Rust_DB]
+  end
 
-  ┌─ Complete Docker (evaluate) ───────────────────────────────┐
-  │  Browser ──► localhost:8080  nginx + Nest + Rust + DB      │
-  │                 (one container: open-trading)              │
-  │  MCP HTTP loopback: 127.0.0.1:8181                         │
-  │  Command: make docker-run-dev                              │
-  └────────────────────────────────────────────────────────────┘
-
-  MCP (hybrid): client → bash .cursor/scripts/open-trading-mcp.sh
-                → tools call Nest :3000 and/or Rust :2000
+  cold[make_docker_run] --> hybrid
+  warm[data_already_up] --> hybrid
+  evalCmd[make_docker_run_dev] --> docker
 ```
 
-- Hybrid = code with fast reload; UI **:4200**
-- Complete Docker = one-command evaluation; UI **:8080**
-- Hybrid shortcut = Hybrid without restarting data; UI still **:4200**
-
 `make docker-run` starts Hybrid **data only**. `make docker-run-dev` starts the
-**Complete Docker** app. They are not interchangeable.
+**Complete Docker** app. They are not interchangeable. The developer site and
+docs render this as a visual diagram (not a monospace dump).
 
 ---
 

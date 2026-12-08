@@ -149,7 +149,7 @@ to the script). The wrapper builds/executes the repo-local binary:
   "mcpServers": {
     "open-trading-mcp": {
       "command": "bash",
-      "args": [".cursor/scripts/open-trading-mcp.sh"],
+      "args": ["make/mcp/open-trading-mcp.sh"],
       "env": {
         "OT_RUST_URL": "http://localhost:2000",
         "OT_NEST_URL": "http://localhost:3000"

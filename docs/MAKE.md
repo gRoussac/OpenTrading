@@ -53,7 +53,7 @@ before recreating. See [Database](DATABASE.md).
 | `cd frontend && npm run start:www` | Angular workstation (not a Make target)      | Host **:4200**                             |
 
 Preferred Cursor MCP entry: bash
-[`.cursor/scripts/open-trading-mcp.sh`](../.cursor/scripts/open-trading-mcp.sh)
+[`make/mcp/open-trading-mcp.sh`](../make/mcp/open-trading-mcp.sh)
 from the product repo root (see the MCP crate README).
 
 ## Images, desktop, WASM
