@@ -229,12 +229,21 @@ function registerAiChatWindow(childWindow) {
   });
 }
 
+function showAiChatWindowMaximized(childWindow) {
+  if (!childWindow || childWindow.isDestroyed()) {
+    return;
+  }
+  if (childWindow.isMinimized()) {
+    childWindow.restore();
+  }
+  childWindow.maximize();
+  childWindow.show();
+  childWindow.focus();
+}
+
 function openAiChatWindow() {
   if (aiChatWindow && !aiChatWindow.isDestroyed()) {
-    if (aiChatWindow.isMinimized()) {
-      aiChatWindow.restore();
-    }
-    aiChatWindow.focus();
+    showAiChatWindowMaximized(aiChatWindow);
     return;
   }
   const child = new BrowserWindow({
@@ -247,8 +256,7 @@ function openAiChatWindow() {
   registerAiChatWindow(child);
   child.loadURL(angularIndexUrl("ai-chat"));
   child.once("ready-to-show", () => {
-    child.maximize();
-    child.show();
+    showAiChatWindowMaximized(child);
   });
 }
 
@@ -574,10 +582,12 @@ function configureChildWindows(parent) {
       return;
     }
     registerAiChatWindow(childWindow);
-    childWindow.once("ready-to-show", () => {
-      childWindow.maximize();
-      childWindow.show();
-    });
+    const reveal = () => showAiChatWindowMaximized(childWindow);
+    if (childWindow.isVisible()) {
+      reveal();
+      return;
+    }
+    childWindow.once("ready-to-show", reveal);
   });
 }
 

@@ -12,6 +12,7 @@ pub fn open_ai_chat_window(app: &AppHandle) -> Result<(), String> {
     if let Some(existing) = app.get_webview_window(AI_CHAT_LABEL) {
         let _ = existing.unminimize();
         let _ = existing.show();
+        let _ = existing.maximize();
         let _ = existing.set_focus();
         return Ok(());
     }
@@ -29,8 +30,8 @@ pub fn open_ai_chat_window(app: &AppHandle) -> Result<(), String> {
         r#"(function(){function go(){if(location.hash!=='#/ai-chat'){location.hash='#/ai-chat';}}go();setTimeout(go,0);setTimeout(go,50);setTimeout(go,250);})();"#,
     );
 
-    let _ = window.maximize();
     let _ = window.show();
+    let _ = window.maximize();
     let _ = window.set_focus();
     Ok(())
 }

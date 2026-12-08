@@ -18,14 +18,30 @@ import { AppSettingsModalService } from './app-settings-modal.service';
 import { PrecomputeConfigModalService } from './precompute-config-modal.service';
 import { ScreenshotCrossWindowService } from './screenshot-cross-window.service';
 
-const AI_CHAT_POPUP_FEATURES =
-  'width=640,height=720,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes';
-
 export type AppMenuActionId =
-  | ElectronMenuActionId
-  | 'openAiChat'
-  | 'appSettings'
-  | 'alertSounds';
+  ElectronMenuActionId | 'openAiChat' | 'appSettings' | 'alertSounds';
+
+/** Builds `window.open` features so the AI chat popup fills the available screen. */
+function aiChatPopupFeatures(): string {
+  const width = Math.max(1, window.screen?.availWidth ?? 1280);
+  const height = Math.max(1, window.screen?.availHeight ?? 800);
+  return `left=0,top=0,width=${width},height=${height},menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes`;
+}
+
+/** Best-effort maximize for browsers that honor scripted move/resize. */
+function maximizeAiChatPopup(popup: Window | null): void {
+  if (!popup || popup.closed) {
+    return;
+  }
+  const width = Math.max(1, window.screen?.availWidth ?? popup.outerWidth);
+  const height = Math.max(1, window.screen?.availHeight ?? popup.outerHeight);
+  try {
+    popup.moveTo(0, 0);
+    popup.resizeTo(width, height);
+  } catch {
+    // Some browsers block move/resize; features string still requested full screen.
+  }
+}
 
 /** Routes app-menu action requests via signals. */
 @Injectable({
@@ -125,7 +141,8 @@ export class AppMenuActionsService {
       return;
     }
     const url = buildAppRouteUrl('ai-chat');
-    const popup = window.open(url, 'ai-chat-window', AI_CHAT_POPUP_FEATURES);
+    const popup = window.open(url, 'ai-chat-window', aiChatPopupFeatures());
+    maximizeAiChatPopup(popup);
     this.screenshotCrossWindow.setPopupRef(popup);
   }
 }
