@@ -14,8 +14,10 @@ TYPEDOC ?= npx --yes typedoc@$(TYPEDOC_VERSION)
 
 .PHONY: doc doc-rust doc-api-nest doc-api-wasm doc-open doc-clean doc-check
 
-doc-check: doc
+# Rust CI (`make ci-backend`) — rustdoc only; no frontend/node_modules.
+doc-check: doc-rust
 
+# Full assemble for local use and Pages workflow (needs frontend npm ci for Nest).
 doc: doc-rust doc-api-nest doc-api-wasm
 	@echo "docs/api-rust, docs/api-nest, docs/api-wasm updated - open docs/index.html"
 

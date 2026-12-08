@@ -6,11 +6,13 @@ Product MCP server: typed tools for external AI clients (stdio / HTTP) and the i
 
 ## Local stack before tools
 
-MCP is not a substitute for the workstation. Start OpenTrading first (Docker,
-hybrid, or apps-only — see [local development](../../../docs/DEVELOPMENT.md)),
-then point this server at Nest (`OT_NEST_URL`, default `:3000`) and Rust
-(`OT_RUST_URL`, default `:2000`). Agent boot recipes for the hybrid stack live
-in the product Cursor skill `open-trading-dev-stack`.
+MCP is not a substitute for the workstation. Start OpenTrading first (Hybrid
+`:4200`, Hybrid shortcut when data is already up, or Complete Docker `:8080` —
+see [local development](../../../docs/DEVELOPMENT.md)), then point this server
+at Nest (`OT_NEST_URL`) and Rust (`OT_RUST_URL`). Hybrid defaults are Nest
+`:3000` and Rust `:2000`. Complete Docker users must point at the proxied APIs
+on `:8080` instead. Agent boot recipes for the Hybrid stack live in the product
+Cursor skill `open-trading-dev-stack`.
 
 ## Layout
 
@@ -133,17 +135,35 @@ Mirror Nest `frontend/apps/api/src/watchlist` (`/api/watchlist…`). Same Nest s
 
 ## Run
 
-- Stdio: `make run-mcp` or run the built `open-trading-mcp` binary
+- Stdio: prefer the repo wrapper (builds/runs the local binary), or `make run-mcp`
 - HTTP: `make run-mcp-http` → `http://localhost:8181` (set `MCP_CORS_ENABLED=true` for hosted Inspector)
-- Smoke (host hybrid Nest + markets): `bash make/mcp/smoke-product-mcp.sh`
+- Smoke (host Hybrid Nest + markets): `bash make/mcp/smoke-product-mcp.sh`
 
-### Cursor / Claude Desktop
+### Cursor / Claude Desktop (stdio)
 
-| Client         | How                                                           |
-| -------------- | ------------------------------------------------------------- |
-| Cursor         | Configure the built binary in the client's MCP settings       |
-| Claude Desktop | Configure the built binary in the client's MCP settings       |
-| MCP Inspector  | `make run-mcp-http` + Streamable HTTP `http://localhost:8181` |
+Run the client with **cwd = product repository root** (or pass an absolute path
+to the script). The wrapper builds/executes the repo-local binary:
 
-See the [backend guide](../../README.md#testing-the-mcp-server) for a
-configuration example and MCP Inspector instructions.
+```json
+{
+  "mcpServers": {
+    "open-trading-mcp": {
+      "command": "bash",
+      "args": [".cursor/scripts/open-trading-mcp.sh"],
+      "env": {
+        "OT_RUST_URL": "http://localhost:2000",
+        "OT_NEST_URL": "http://localhost:3000"
+      }
+    }
+  }
+}
+```
+
+| Client         | How                                                             |
+| -------------- | --------------------------------------------------------------- |
+| Cursor         | Wrapper script entry above (or absolute path to the same script) |
+| Claude Desktop | Same wrapper pattern                                             |
+| MCP Inspector  | `make run-mcp-http` + Streamable HTTP `http://localhost:8181`   |
+
+See the [backend guide](../../README.md#testing-the-mcp-server) for MCP
+Inspector instructions.
