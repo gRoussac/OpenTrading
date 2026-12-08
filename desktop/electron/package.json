@@ -31,10 +31,10 @@
   "author": "Interchouette <contact@interchouette.net>",
   "dependencies": {
     "electron-updater": "^6.8.12",
-    "tar": "8.1.0"
+    "tar": "8.1.5"
   },
   "devDependencies": {
-    "electron": "^45.6.0",
+    "electron": "^45.6.1",
     "electron-builder": "^26.18.1"
   },
   "build": {
@@ -173,12 +173,12 @@
     ]
   },
   "overrides": {
-    "tar": "8.1.0",
-    "fast-uri": "3.1.9",
-    "js-yaml": "5.5.0",
-    "undici": "7.30.1",
-    "@xmldom/xmldom": "0.9.12",
-    "brace-expansion": "5.0.12"
+    "tar": "8.1.5",
+    "@electron/asar": "4.3.4",
+    "@electron/universal": "3.0.6",
+    "minimatch": "11.0.11",
+    "glob": "14.0.8",
+    "rimraf": "6.1.4"
   },
   "allowScripts": {
     "electron-winstaller@5.4.0": true
