@@ -21,9 +21,7 @@ import {
   WATCHLIST_ACTIVE_LIST_STORAGE_KEY,
 } from '../constants/storage-keys';
 import { ChartSelectionService } from '../chart/load/chart-selection.service';
-import { AssetImageCacheService } from './asset-image-cache.service';
 import { bootDiagnostics } from '../shell/boot-diagnostics';
-import { symbolToBase } from './asset-name.util';
 import {
   DEFAULT_MARKET_TYPE,
   normalizeMarketType,
@@ -108,7 +106,6 @@ export class WatchlistService {
   private readonly watchlistStream = inject(WatchlistStreamService);
   private readonly priceWorker = inject(PriceWorkerService);
   private readonly chartSelection = inject(ChartSelectionService);
-  private readonly assetImageCache = inject(AssetImageCacheService);
   private readonly forceRestMode =
     inject(WATCHLIST_FORCE_REST_MODE, {
       optional: true,
@@ -325,15 +322,6 @@ export class WatchlistService {
           }
         }
         this.itemsByList.set(itemsMap);
-
-        const watchlistBases: string[] = [];
-        for (const list of lists) {
-          for (const item of list.items) {
-            const base = symbolToBase(item.symbol);
-            if (base) watchlistBases.push(base);
-          }
-        }
-        this.assetImageCache.warmUpBases(watchlistBases);
 
         const activeStreamItems = this.getActiveListStreamItems();
         const hasAnyItems = this.getAllStreamItems().length > 0;

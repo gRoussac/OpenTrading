@@ -11,10 +11,8 @@ const ALLOWED_HOSTS = new Set([
   'coin-images.coingecko.com',
 ]);
 
-const MIN_SEARCH_LEN = 3;
-/** Rust search/browse often take ~2s; sub-2s timeouts poison every icon into placeholders. */
-const RESOLVE_TIMEOUT_MS = 5000;
-const FETCH_TIMEOUT_MS = 10_000;
+const ASSET_IMAGE_TIMEOUT_MS = 1000;
+const FETCH_TIMEOUT_MS = 3000;
 
 /** Longest-first quote suffixes for stripping pair symbols to a base. */
 const QUOTE_SUFFIXES = [
@@ -39,10 +37,9 @@ const QUOTE_SUFFIXES = [
   'USD',
 ] as const;
 
-interface MarketHit {
+interface AssetImageHit {
   base?: string;
-  symbol?: string;
-  base_image_url?: string | null;
+  image_url?: string | null;
 }
 
 interface IconPayload {
@@ -102,7 +99,6 @@ export class AssetIconsService {
       this.logger.warn(
         `Asset icon unavailable for ${key}, using placeholder: ${String(err)}`,
       );
-      // Do not cache failures — a cold/slow Rust would permanently gray every icon.
       return this.placeholderSvg(key);
     }
   }
@@ -125,65 +121,27 @@ export class AssetIconsService {
   }
 
   private async resolveRemoteUrl(base: string): Promise<string> {
-    const lookups: Promise<string | null>[] = [];
-    if (base.length >= MIN_SEARCH_LEN) {
-      lookups.push(
-        this.getHits('/markets/search', {
-          q: base,
-          market_type: 'spot',
-          limit: '8',
-        }).then((hits) => this.pickImageUrl(base, hits)),
+    try {
+      const res = await firstValueFrom(
+        this.http.get<AssetImageHit>(
+          `${this.baseUrl}/markets/asset-image/${encodeURIComponent(base)}`,
+          {
+            timeout: ASSET_IMAGE_TIMEOUT_MS,
+            proxy: false,
+            validateStatus: (status) => status >= 200 && status < 300,
+          },
+        ),
       );
-    }
-    lookups.push(
-      this.getHits('/markets/browse', {
-        quote: 'USDT',
-        q: base,
-        market_type: 'spot',
-        limit: '12',
-      }).then((hits) => this.pickImageUrl(base, hits)),
-    );
-    const urls = await Promise.all(lookups);
-    for (const url of urls) {
+      const url = res.data?.image_url?.trim();
       if (url) {
         return this.normalizeAllowedUrl(url);
       }
+    } catch (err) {
+      this.logger.warn(
+        `Asset icon resolve failed (/markets/asset-image): ${String(err)}`,
+      );
     }
     throw new Error('Asset icon unavailable');
-  }
-
-  private async getHits(
-    path: string,
-    params: Record<string, string>,
-  ): Promise<MarketHit[]> {
-    try {
-      const res = await firstValueFrom(
-        this.http.get<MarketHit[]>(`${this.baseUrl}${path}`, {
-          params,
-          timeout: RESOLVE_TIMEOUT_MS,
-          proxy: false,
-        }),
-      );
-      return res.data ?? [];
-    } catch (err) {
-      this.logger.warn(`Asset icon resolve failed (${path}): ${String(err)}`);
-      return [];
-    }
-  }
-
-  private pickImageUrl(base: string, hits: MarketHit[]): string | null {
-    for (const hit of hits) {
-      const hitBase = (hit.base || '').trim().toUpperCase();
-      const sym = (hit.symbol || '').trim().toUpperCase();
-      if (hitBase !== base && !sym.startsWith(base)) {
-        continue;
-      }
-      const url = hit.base_image_url?.trim();
-      if (url) {
-        return url;
-      }
-    }
-    return null;
   }
 
   private async fetchRemote(url: string): Promise<IconPayload> {

@@ -2,28 +2,24 @@
 // SPDX-License-Identifier: BUSL-1.1
 
 import { Injectable, inject, signal } from '@angular/core';
-import { firstValueFrom, Observable, of } from 'rxjs';
-import { catchError, map, tap } from 'rxjs/operators';
+import { firstValueFrom, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { MarketSearchService } from './market-search.service';
 import { MarketPickerPopularCacheService } from './market-picker-popular-cache.service';
 import { MarketPickerRecentsService } from './market-picker-recents.service';
-import { MIN_SYMBOL_SEARCH_LENGTH } from '../constants/api.constants';
 import {
   ASSET_ICON_WARMUP_POPULAR_LIMIT,
   MARKET_PICKER_DEFAULT_SPOT_QUOTE,
 } from '../constants/market-picker.constants';
-import { DEFAULT_MARKET_TYPE, MarketType } from './market-type.util';
-import {
-  QuoteCurrency,
-  MARKET_PICKER_PRIMARY_QUOTES,
-} from '../enums/quote-currency.enum';
+import { MarketType } from './market-type.util';
+import { MARKET_PICKER_PRIMARY_QUOTES } from '../enums/quote-currency.enum';
 import { symbolToBase } from './asset-name.util';
 import type { MarketSearchHit } from '../types/market-search.types';
 import { bootDiagnostics } from '../shell/boot-diagnostics';
 import { ASSET_IMAGE_URLS_STORAGE_KEY } from '../constants/storage-keys';
 import { normalizeCoinGeckoImageUrl } from './coingecko-image-url.util';
 
-/** In-memory + localStorage cache of base symbol → CoinGecko image URL (null when unknown). */
+/** In-memory + localStorage cache of base symbol → CoinGecko image URL. */
 @Injectable({
   providedIn: 'root',
 })
@@ -32,7 +28,6 @@ export class AssetImageCacheService {
   private readonly popularCache = inject(MarketPickerPopularCacheService);
   private readonly recentsService = inject(MarketPickerRecentsService);
   private readonly cache = new Map<string, string | null>();
-  private readonly pending = new Map<string, Observable<string | null>>();
   private readonly revision = signal(0);
 
   /** Bumps when cache contents change; read in computed() for reactive image URLs. */
@@ -85,24 +80,6 @@ export class AssetImageCacheService {
     }
   }
 
-  /** Starts a lazy lookup when the base is not cached yet. */
-  ensure(base: string): void {
-    const key = normalizeBase(base);
-    if (!key || this.cache.has(key) || this.pending.has(key)) {
-      return;
-    }
-    const request$ = this.fetchImageUrl(key).pipe(
-      tap((url) => {
-        this.cache.set(key, url);
-        this.pending.delete(key);
-        this.revision.update((v) => v + 1);
-        this.persistToStorage();
-      }),
-    );
-    this.pending.set(key, request$);
-    request$.subscribe();
-  }
-
   /** Fetches popular markets and registers their asset image URLs (background). */
   async warmUp(): Promise<void> {
     bootDiagnostics.mark('init_asset_warmup_start');
@@ -137,37 +114,6 @@ export class AssetImageCacheService {
     } else {
       setTimeout(run, 0);
     }
-  }
-
-  /** Resolves image URLs for bases not yet in the cache (e.g. watchlist symbols). */
-  warmUpBases(bases: readonly string[]): void {
-    const seen = new Set<string>();
-    for (const raw of bases) {
-      const key = normalizeBase(raw);
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      this.ensure(key);
-    }
-  }
-
-  private fetchImageUrl(base: string): Observable<string | null> {
-    const source$ =
-      base.length >= MIN_SYMBOL_SEARCH_LENGTH
-        ? this.marketSearch.search({
-            q: base,
-            marketType: DEFAULT_MARKET_TYPE,
-            limit: 8,
-          })
-        : this.marketSearch.browse({
-            marketType: DEFAULT_MARKET_TYPE,
-            quote: QuoteCurrency.Usdt,
-            q: base,
-            limit: 12,
-          });
-
-    return source$.pipe(
-      map((hits) => normalizeCoinGeckoImageUrl(pickImageUrl(base, hits))),
-    );
   }
 
   private loadFromStorage(): void {
@@ -253,19 +199,4 @@ function normalizeBase(base: string): string {
   const trimmed = symbolToBase((base || '').trim().toUpperCase());
   if (trimmed) return trimmed;
   return '';
-}
-
-function pickImageUrl(base: string, hits: MarketSearchHit[]): string | null {
-  const key = normalizeBase(base);
-  for (const hit of hits) {
-    const hitBase = normalizeBase(hit.base ?? symbolToBase(hit.symbol));
-    if (hitBase !== key && !hit.symbol.toUpperCase().startsWith(key)) {
-      continue;
-    }
-    const url = hit.base_image_url?.trim();
-    if (url) {
-      return url;
-    }
-  }
-  return null;
 }

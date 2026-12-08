@@ -6,12 +6,10 @@ import {
   Component,
   computed,
   effect,
-  inject,
   input,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AssetImageCacheService } from '../../core/market/asset-image-cache.service';
 import { toDisplayAssetImageUrl } from '../../core/market/coingecko-image-url.util';
 
 /** AssetIconComponent — public API. */
@@ -28,14 +26,12 @@ import { toDisplayAssetImageUrl } from '../../core/market/coingecko-image-url.ut
 })
 export class AssetIconComponent {
   readonly imageUrl = input<string | null | undefined>(null);
-  /** Base asset symbol resolved via AssetImageCacheService when imageUrl is unset. */
+  /** Base asset symbol when `imageUrl` is unset. */
   readonly cacheBase = input<string | null | undefined>(null);
   readonly symbol = input('');
   readonly size = input<'sm' | 'md'>('md');
   /** When false and no image URL, renders nothing (no letter badge). */
   readonly letterFallback = input(true);
-
-  private readonly assetImageCache = inject(AssetImageCacheService);
 
   protected readonly failed = signal(false);
 
@@ -44,12 +40,6 @@ export class AssetIconComponent {
     effect(() => {
       this.resolvedUrl();
       this.failed.set(false);
-    });
-    effect(() => {
-      const base = this.iconBase();
-      if (base) {
-        this.assetImageCache.ensure(base);
-      }
     });
   }
 
@@ -81,11 +71,7 @@ export class AssetIconComponent {
   private readonly resolvedUrl = computed((): string | null => {
     const base = this.iconBase();
     if (base) {
-      this.assetImageCache.updates();
-      return toDisplayAssetImageUrl(
-        this.imageUrl() ?? this.assetImageCache.getUrl(base),
-        base,
-      );
+      return toDisplayAssetImageUrl(this.imageUrl(), base);
     }
     return toDisplayAssetImageUrl(this.imageUrl());
   });

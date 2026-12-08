@@ -5,7 +5,7 @@ use crate::error::{ApiError, validation_error_message};
 use crate::server::AppState;
 use actix_web::{Result as ActixResult, get, web::Data, web::Json, web::Path, web::Query};
 use open_trading_indicators::compute_period_returns;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use tracing::info_span;
 use validator::Validate;
 
@@ -217,6 +217,42 @@ pub async fn market_popular(
     .await
     .map_err(market_error_to_api)?;
     Ok(Json(results))
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(feature = "swagger-ui", derive(ToSchema))]
+pub struct AssetImageResponse {
+    pub base: String,
+    pub image_url: Option<String>,
+}
+
+#[utoipa::path(
+    get,
+    path = "/markets/asset-image/{base}",
+    tag = "Markets",
+    summary = "Asset icon URL by base symbol",
+    description = "Returns the cached CoinGecko image URL for a base asset symbol when known.",
+    params(
+        ("base" = String, Path, description = "Base asset symbol (e.g. BTC, XMR)")
+    ),
+    responses(
+        (status = 200, description = "Cached image URL when known", body = AssetImageResponse),
+        (status = 400, description = "Invalid base")
+    )
+)]
+#[get("/markets/asset-image/{base}")]
+pub async fn market_asset_image(
+    path: Path<String>,
+) -> ActixResult<Json<AssetImageResponse>, ApiError> {
+    let raw = path.into_inner();
+    let base = raw.trim().to_uppercase();
+    if base.is_empty() || base.len() > 32 || !base.chars().all(|c| c.is_ascii_alphanumeric()) {
+        return Err(ApiError::BadRequest("base is invalid".into()));
+    }
+    Ok(Json(AssetImageResponse {
+        image_url: shared::markets::asset_image_url(&base),
+        base,
+    }))
 }
 
 #[utoipa::path(

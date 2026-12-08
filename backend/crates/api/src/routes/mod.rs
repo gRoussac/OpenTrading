@@ -25,6 +25,7 @@ use utoipa::OpenApi;
         handlers::markets::market_search,
         handlers::markets::market_browse,
         handlers::markets::market_popular,
+        handlers::markets::market_asset_image,
         handlers::markets::market_orderbook,
         handlers::markets::market_trades,
         handlers::markets::market_by_symbol,
@@ -42,6 +43,7 @@ use utoipa::OpenApi;
         handlers::llm::LlmMessageRequest,
         handlers::llm::OllamaModelsResponse,
         handlers::markets::OhlcQuery,
+        handlers::markets::AssetImageResponse,
         shared::markets::ExchangeEntry,
         shared::markets::MarketSearchHit,
     )),
@@ -59,6 +61,7 @@ pub fn configure_routes(cfg: &mut web::ServiceConfig) {
         .service(handlers::markets::market_search)
         .service(handlers::markets::market_browse)
         .service(handlers::markets::market_popular)
+        .service(handlers::markets::market_asset_image)
         .service(handlers::markets::market_orderbook)
         .service(handlers::markets::market_trades)
         .service(handlers::markets::market_by_symbol)
