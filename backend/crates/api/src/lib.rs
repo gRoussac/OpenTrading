@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Interchouette-ITC
 // SPDX-License-Identifier: BUSL-1.1
 
-//! HTTP API library crate for the OpenTrading Rust backend.
+//! HTTP API library crate for the `OpenTrading` Rust backend.
 //!
 //! Binary entrypoints live beside this library (`open-trading-api`). Shared
 //! prompt helpers, optional screener gate, and small utilities are re-exported
