@@ -78,13 +78,16 @@ ensure_linux_host_libs() {
     return 0
   fi
   if command -v apt-get >/dev/null 2>&1 && { [[ "${CI:-}" == "true" ]] || [[ "$(id -u)" -eq 0 ]]; }; then
-    echo "Installing host libs for bundled PostgreSQL (libxml2)..." >&2
+    echo "Installing host libs for bundled PostgreSQL (libxml2.so.2)..." >&2
     sudo apt-get update -qq
-    sudo apt-get install -y libxml2 liblz4-1 libzstd1
+    # Resolute+: package is libxml2-16 (.so.16 only) — cannot satisfy theseus .so.2.
+    # Prefer libxml2 / libxml2t64 (24.04 and older).
+    sudo apt-get install -y liblz4-1 libzstd1
+    sudo apt-get install -y libxml2 || sudo apt-get install -y libxml2t64 || true
   fi
   if ! "$postgres_bin" -V >/dev/null 2>&1; then
-    echo "Bundled postgres cannot start (missing shared libs, often libxml2.so.2)." >&2
-    echo "Install: sudo apt-get install -y libxml2" >&2
+    echo "Bundled postgres cannot start (needs libxml2.so.2)." >&2
+    echo "Use Ubuntu 24.04 (or install libxml2/libxml2t64). Resolute only has libxml2-16." >&2
     ldd "$postgres_bin" >&2 || true
     exit 1
   fi

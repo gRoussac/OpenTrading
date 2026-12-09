@@ -95,8 +95,9 @@ jobs:
         shell: [electron, tauri]
         platform: [linux-x64, windows-x64, macos-arm64]
         include:
+          # ubuntu-24.04: Resolute (ubuntu-latest) dropped libxml2.so.2; theseus postgres needs it.
           - platform: linux-x64
-            os: ubuntu-latest
+            os: ubuntu-24.04
           - platform: windows-x64
             os: windows-latest
           - platform: macos-arm64
@@ -110,9 +111,10 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          # libxml2: bundled postgres (theseus-rs) needs libxml2.so.2 for initdb/template
           sudo apt-get install -y libfuse2 rpm libwebkit2gtk-4.1-dev \
-            libayatana-appindicator3-dev librsvg2-dev patchelf libxml2
+            libayatana-appindicator3-dev librsvg2-dev patchelf
+          # Bundled postgres needs libxml2.so.2 (libxml2 / libxml2t64 on 24.04).
+          sudo apt-get install -y libxml2 || sudo apt-get install -y libxml2t64
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
