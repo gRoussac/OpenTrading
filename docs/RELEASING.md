@@ -8,11 +8,11 @@ images. The container image / GHCR package is **`open-trading`** (Docker require
 lowercase; never `opentrading` or mixed-case). Product/repo name remains
 OpenTrading.
 
-| Channel       | How                                                          | GitHub Release                | Images                     | Assets                             |
-| ------------- | ------------------------------------------------------------ | ----------------------------- | -------------------------- | ---------------------------------- |
-| Tip image     | push `dev` (path filter) or dispatch `docker-build-push-dev` | moves `pre-release`           | `open-trading:pre-release` | notes only                         |
-| Tip artefacts | dispatch `release-pre-release` on `dev`                      | replaces `pre-release` assets | refreshes `:pre-release`   | Electron, Tauri, MCP, `SHA256SUMS` |
-| Stable        | publish non-prerelease Release on signed tag `vX.Y.Z`        | `vX.Y.Z`                      | `:X.Y.Z` + `:latest`       | same set (SemVer in MCP filename)  |
+| Channel       | How                                                   | GitHub Release                | Images                     | Assets                             |
+| ------------- | ----------------------------------------------------- | ----------------------------- | -------------------------- | ---------------------------------- |
+| Tip image     | **dispatch** `docker-build-push-dev` on `dev` only    | moves `pre-release`           | `open-trading:pre-release` | notes only                         |
+| Tip artefacts | **dispatch** `release-pre-release` on `dev` only      | replaces `pre-release` assets | refreshes `:pre-release`   | Electron, Tauri, MCP, `SHA256SUMS` |
+| Stable        | publish non-prerelease Release on signed tag `vX.Y.Z` | `vX.Y.Z`                      | `:X.Y.Z` + `:latest`       | same set (SemVer in MCP filename)  |
 
 Immutable releases must stay **disabled** so the movable `pre-release` tag can update.
 
@@ -32,12 +32,17 @@ make release-tag-verify
 
 ## Credentials
 
-| Destination           | Image                                    | Auth                                                                           |
-| --------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
-| Docker Hub            | `interchouette/open-trading`             | `DOCKER_USERNAME` / `DOCKER_PASSWORD`                                          |
-| Product org GHCR      | `ghcr.io/open-trading-ai/open-trading`   | Actions `GITHUB_TOKEN`                                                         |
-| OpenTradingAI         | `ghcr.io/opentradingai/open-trading`     | `GHCR_USERNAME_OT` / `GHCR_PAT_OT`                                             |
-| Interchouette-ITC org | `ghcr.io/interchouette-itc/open-trading` | same `GHCR_*_OT` (OpenTradingAI is in that org; authorize the PAT for org SSO) |
+| Destination           | Image                                    | Auth                                                           |
+| --------------------- | ---------------------------------------- | -------------------------------------------------------------- |
+| Docker Hub            | `interchouette/open-trading`             | `DOCKER_USERNAME` / `DOCKER_PASSWORD`                          |
+| Product org GHCR      | `ghcr.io/open-trading-ai/open-trading`   | Actions `GITHUB_TOKEN`                                         |
+| OpenTradingAI         | `ghcr.io/opentradingai/open-trading`     | `GHCR_USERNAME_OT` / `GHCR_PAT_OT`                             |
+| Interchouette-ITC org | `ghcr.io/interchouette-itc/open-trading` | same `GHCR_*_OT` (authorize the PAT for Interchouette-ITC SSO) |
+
+Hub Overview: [`docker/DOCKERHUB.md`](../docker/DOCKERHUB.md) via `make docker-hub-desc`
+after Hub push. Tip/stable GHCR jobs push OpenTradingAI and ITC **before** the
+product org image so GHCR does not deny cross-package mounts
+(`Mounted from open-trading-ai/…`).
 
 Stable tag verification uses `git verify-tag`. For SSH-signed tags, set secret
 `RELEASE_ALLOWED_SIGNERS` to an allowed-signers file body.
@@ -52,8 +57,9 @@ Stable tag verification uses `git verify-tag`. For SSH-signed tags, set secret
 
 ## Rolling tip image
 
-Dispatch or push to `dev` runs `docker-build-push-dev`. Product org GHCR always
-pushes; Hub and OpenTradingAI/ITC push when secrets are present.
+Dispatch `docker-build-push-dev` from the `dev` branch (does **not** run on
+merge). Product org GHCR always pushes; Hub and OpenTradingAI/ITC push when
+secrets are present.
 
 ## Rolling tip artefacts
 
