@@ -61,6 +61,7 @@ docker-help:
 	@echo "  make docker-push-dev-ghcr-ot          push tip to $(GHCR_OT_IMAGE) (hosted demo)"
 	@echo "  make docker-push-dev-ghcr-ot-worker   push tip to $(GHCR_OT_WORKER_IMAGE)"
 	@echo "  make docker-push-dev-ghcr-itc-org     push tip to $(GHCR_ITC_ORG_IMAGE)"
+	@echo "  make docker-hub-desc                  sync Hub Overview from docker/DOCKERHUB.md"
 	@echo "  make docker-build / docker-push       build / push REGISTRY/TAG (default $(APP_IMAGE):$(TAG))"
 
 # Tip image: one build, tag every publish namespace.
@@ -84,6 +85,10 @@ docker-push-dev-ghcr-ot-worker:
 docker-push-dev-ghcr-itc-org:
 	docker push $(GHCR_ITC_ORG_IMAGE):$(TIP_TAG)
 
+# Sync Hub Overview from docker/DOCKERHUB.md (needs DOCKER_* or docker login).
+docker-hub-desc:
+	python3 docker/sync-hub-description.py
+
 docker-check-image:
 	docker run --rm --network none --read-only --entrypoint sh $(APP_IMAGE):$(TAG) -c \
 		'test -x /usr/local/bin/open-trading-api && test -x /usr/local/bin/open-trading-mcp && test -x /usr/local/bin/postgrest && test -f /app/nest/main.js && test -f /usr/share/nginx/html/index.html'
@@ -93,7 +98,7 @@ docker-smoke-image:
 
 .PHONY: docker-help docker-check-image docker-smoke-image docker-build-dev \
 	docker-push-dev-hub docker-push-dev-ghcr-ot docker-push-dev-ghcr-ot-worker \
-	docker-push-dev-ghcr-itc-org
+	docker-push-dev-ghcr-itc-org docker-hub-desc
 
 docker-push:
 	docker push $(APP_IMAGE):$(TAG)

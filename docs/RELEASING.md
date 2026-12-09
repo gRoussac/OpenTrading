@@ -32,12 +32,17 @@ make release-tag-verify
 
 ## Credentials
 
-| Destination           | Image                                    | Auth                                                                           |
-| --------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
-| Docker Hub            | `interchouette/open-trading`             | `DOCKER_USERNAME` / `DOCKER_PASSWORD`                                          |
-| Product org GHCR      | `ghcr.io/open-trading-ai/open-trading`   | Actions `GITHUB_TOKEN`                                                         |
-| OpenTradingAI         | `ghcr.io/opentradingai/open-trading`     | `GHCR_USERNAME_OT` / `GHCR_PAT_OT`                                             |
-| Interchouette-ITC org | `ghcr.io/interchouette-itc/open-trading` | same `GHCR_*_OT` (OpenTradingAI is in that org; authorize the PAT for org SSO) |
+| Destination           | Image                                    | Auth                                                           |
+| --------------------- | ---------------------------------------- | -------------------------------------------------------------- |
+| Docker Hub            | `interchouette/open-trading`             | `DOCKER_USERNAME` / `DOCKER_PASSWORD`                          |
+| Product org GHCR      | `ghcr.io/open-trading-ai/open-trading`   | Actions `GITHUB_TOKEN`                                         |
+| OpenTradingAI         | `ghcr.io/opentradingai/open-trading`     | `GHCR_USERNAME_OT` / `GHCR_PAT_OT`                             |
+| Interchouette-ITC org | `ghcr.io/interchouette-itc/open-trading` | same `GHCR_*_OT` (authorize the PAT for Interchouette-ITC SSO) |
+
+Hub Overview: [`docker/DOCKERHUB.md`](../docker/DOCKERHUB.md) via `make docker-hub-desc`
+after Hub push. Tip/stable GHCR jobs push OpenTradingAI and ITC **before** the
+product org image so GHCR does not deny cross-package mounts
+(`Mounted from open-trading-ai/…`).
 
 Stable tag verification uses `git verify-tag`. For SSH-signed tags, set secret
 `RELEASE_ALLOWED_SIGNERS` to an allowed-signers file body.

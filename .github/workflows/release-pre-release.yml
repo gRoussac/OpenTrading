@@ -239,6 +239,20 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
           CHANNEL: pre-release
         run: bash make/release/publish-release-images.sh build
+      # GHCR: OpenTradingAI/ITC before product org (avoids Mounted-from + denied).
+      - name: Log in to GHCR (OpenTradingAI)
+        if: env.GHCR_USERNAME_OT != '' && env.GHCR_PAT_OT != ''
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ env.GHCR_USERNAME_OT }}
+          password: ${{ env.GHCR_PAT_OT }}
+      - name: Push OpenTradingAI GHCR
+        if: env.GHCR_USERNAME_OT != '' && env.GHCR_PAT_OT != ''
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: pre-release
+        run: bash make/release/publish-release-images.sh push-ghcr-ot-worker
       - name: Log in to Docker Hub
         if: env.DOCKER_USERNAME != '' && env.DOCKER_PASSWORD != ''
         uses: docker/login-action@v4
@@ -251,6 +265,12 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
           CHANNEL: pre-release
         run: bash make/release/publish-release-images.sh push-hub
+      - name: Sync Docker Hub Overview
+        if: env.DOCKER_USERNAME != '' && env.DOCKER_PASSWORD != ''
+        env:
+          DOCKER_USERNAME: ${{ env.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ env.DOCKER_PASSWORD }}
+        run: make docker-hub-desc
       - name: Log in to GHCR (product org)
         uses: docker/login-action@v4
         with:
@@ -262,16 +282,3 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
           CHANNEL: pre-release
         run: bash make/release/publish-release-images.sh push-ghcr-ot
-      - name: Log in to GHCR (OpenTradingAI)
-        if: env.GHCR_USERNAME_OT != '' && env.GHCR_PAT_OT != ''
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ env.GHCR_USERNAME_OT }}
-          password: ${{ env.GHCR_PAT_OT }}
-      - name: Push OpenTradingAI and Interchouette-ITC
-        if: env.GHCR_USERNAME_OT != '' && env.GHCR_PAT_OT != ''
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
-          CHANNEL: pre-release
-        run: bash make/release/publish-release-images.sh push-ghcr-ot-worker
