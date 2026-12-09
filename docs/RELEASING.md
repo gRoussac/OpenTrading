@@ -8,11 +8,11 @@ images. The container image / GHCR package is **`open-trading`** (Docker require
 lowercase; never `opentrading` or mixed-case). Product/repo name remains
 OpenTrading.
 
-| Channel       | How                                                          | GitHub Release                | Images                     | Assets                             |
-| ------------- | ------------------------------------------------------------ | ----------------------------- | -------------------------- | ---------------------------------- |
-| Tip image     | push `dev` (path filter) or dispatch `docker-build-push-dev` | moves `pre-release`           | `open-trading:pre-release` | notes only                         |
-| Tip artefacts | dispatch `release-pre-release` on `dev`                      | replaces `pre-release` assets | refreshes `:pre-release`   | Electron, Tauri, MCP, `SHA256SUMS` |
-| Stable        | publish non-prerelease Release on signed tag `vX.Y.Z`        | `vX.Y.Z`                      | `:X.Y.Z` + `:latest`       | same set (SemVer in MCP filename)  |
+| Channel       | How                                                   | GitHub Release                | Images                     | Assets                             |
+| ------------- | ----------------------------------------------------- | ----------------------------- | -------------------------- | ---------------------------------- |
+| Tip image     | **dispatch** `docker-build-push-dev` on `dev` only    | moves `pre-release`           | `open-trading:pre-release` | notes only                         |
+| Tip artefacts | **dispatch** `release-pre-release` on `dev` only      | replaces `pre-release` assets | refreshes `:pre-release`   | Electron, Tauri, MCP, `SHA256SUMS` |
+| Stable        | publish non-prerelease Release on signed tag `vX.Y.Z` | `vX.Y.Z`                      | `:X.Y.Z` + `:latest`       | same set (SemVer in MCP filename)  |
 
 Immutable releases must stay **disabled** so the movable `pre-release` tag can update.
 
@@ -52,8 +52,9 @@ Stable tag verification uses `git verify-tag`. For SSH-signed tags, set secret
 
 ## Rolling tip image
 
-Dispatch or push to `dev` runs `docker-build-push-dev`. Product org GHCR always
-pushes; Hub and OpenTradingAI/ITC push when secrets are present.
+Dispatch `docker-build-push-dev` from the `dev` branch (does **not** run on
+merge). Product org GHCR always pushes; Hub and OpenTradingAI/ITC push when
+secrets are present.
 
 ## Rolling tip artefacts
 

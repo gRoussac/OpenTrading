@@ -1,26 +1,13 @@
 # Copyright (c) 2026 Interchouette-ITC
 # SPDX-License-Identifier: BUSL-1.1
 #
-# Rolling tip image for hosted demo and day-to-day pulls.
-# Tag/Release name: `pre-release` (mutable). Package name: OpenTrading.
+# Rolling tip image for hosted demo. Manual only — never on merge to dev.
+# Tag/Release name: `pre-release` (mutable). Image: open-trading.
 # Product org GHCR uses GITHUB_TOKEN. Hub and OpenTradingAI/ITC use repo secrets.
 name: docker-build-push-dev
 
 on:
   workflow_dispatch:
-  push:
-    branches: [dev]
-    paths:
-      - .dockerignore
-      - .github/workflows/docker-build-push-dev.yml
-      - docker/**
-      - backend/**
-      - frontend/**
-      - wasm/**
-      - legal/**
-      - Makefile
-      - make/common.mk
-      - make/docker/**
 
 concurrency:
   group: docker-build-push-dev
