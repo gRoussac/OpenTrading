@@ -5,7 +5,7 @@
 
 ## Unreleased
 
-- Release system: container package `OpenTrading`, tip channel `pre-release`
+- Release system: container image `open-trading`, tip channel `pre-release`
   (image + optional desktop/MCP artefacts), stable tags `vX.Y.Z`, signed-tag
   gate, multi-registry Hub / product GHCR / OpenTradingAI / Interchouette-ITC.
 - Split Make commands into focused includes and protect authored documentation

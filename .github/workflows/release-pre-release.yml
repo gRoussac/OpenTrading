@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BUSL-1.1
 #
 # Manual rolling pre-release: desktop + MCP assets on the mutable `pre-release`
-# GitHub Release, and refresh OpenTrading:pre-release images.
+# GitHub Release, and refresh open-trading:pre-release images.
 name: release-pre-release
 
 on:
@@ -222,7 +222,7 @@ jobs:
           notes="Rolling pre-release from \`dev\` @ \`${SHA:0:7}\` (product ${VERSION}).
 
           Desktop and MCP assets on this release are mutable. Installers are unsigned.
-          Images: \`ghcr.io/open-trading-ai/OpenTrading:pre-release\` and mirrors."
+          Images: \`ghcr.io/open-trading-ai/open-trading:pre-release\` and mirrors."
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release edit "$RELEASE_TAG" --prerelease --latest=false --title "pre-release" --notes "$notes"
             assets="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"

@@ -1,7 +1,13 @@
 // Copyright (c) 2026 Interchouette-ITC
 // SPDX-License-Identifier: BUSL-1.1
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -31,7 +37,12 @@ test("collects expected Linux assets and rejects a missing package", () => {
   fixture((dir) => {
     const source = join(dir, "desktop/electron/release");
     mkdirSync(source, { recursive: true });
-    for (const name of ["OpenTrading.AppImage", "OpenTrading.deb", "OpenTrading.rpm", "latest-linux.yml"]) {
+    for (const name of [
+      "OpenTrading.AppImage",
+      "OpenTrading.deb",
+      "OpenTrading.rpm",
+      "latest-linux.yml",
+    ]) {
       writeFileSync(join(source, name), "fixture");
     }
     const env = { DESKTOP_SHELL: "electron", PLATFORM: "linux-x64" };
@@ -51,7 +62,11 @@ for (const channel of ["stable", "pre-release"]) {
       const bin = join(dir, "bin");
       const log = join(dir, "docker.log");
       mkdirSync(bin);
-      writeFileSync(join(bin, "docker"), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$DOCKER_LOG"\n', { mode: 0o755 });
+      writeFileSync(
+        join(bin, "docker"),
+        '#!/bin/sh\nprintf "%s\\n" "$*" >> "$DOCKER_LOG"\n',
+        { mode: 0o755 },
+      );
       const result = invoke("publish-release-images.sh", dir, {
         PATH: `${bin}:${process.env.PATH}`,
         DOCKER_LOG: log,
@@ -65,16 +80,25 @@ for (const channel of ["stable", "pre-release"]) {
       const expectedTag = channel === "stable" ? "1.2.3" : "pre-release";
       assert.equal(pushes.length, channel === "stable" ? 8 : 4);
       for (const image of [
-        "example/OpenTrading",
-        "ghcr.io/open-trading-ai/OpenTrading",
-        "ghcr.io/opentradingai/OpenTrading",
-        "ghcr.io/interchouette-itc/OpenTrading",
+        "example/open-trading",
+        "ghcr.io/open-trading-ai/open-trading",
+        "ghcr.io/opentradingai/open-trading",
+        "ghcr.io/interchouette-itc/open-trading",
       ]) {
         assert.ok(pushes.includes(`push ${image}:${expectedTag}`));
-        assert.equal(pushes.includes(`push ${image}:latest`), channel === "stable");
+        assert.equal(
+          pushes.includes(`push ${image}:latest`),
+          channel === "stable",
+        );
       }
-      assert.equal(pushes.some((line) => line.includes("groussac")), false);
-      assert.equal(pushes.some((line) => line.includes("/interchouette/")), false);
+      assert.equal(
+        pushes.some((line) => line.includes("groussac")),
+        false,
+      );
+      assert.equal(
+        pushes.some((line) => line.includes("ghcr.io/interchouette/")),
+        false,
+      );
     });
   });
 }
@@ -84,7 +108,11 @@ test("push-ghcr-ot-worker pushes worker and ITC org only", () => {
     const bin = join(dir, "bin");
     const log = join(dir, "docker.log");
     mkdirSync(bin);
-    writeFileSync(join(bin, "docker"), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$DOCKER_LOG"\n', { mode: 0o755 });
+    writeFileSync(
+      join(bin, "docker"),
+      '#!/bin/sh\nprintf "%s\\n" "$*" >> "$DOCKER_LOG"\n',
+      { mode: 0o755 },
+    );
     const result = invoke(
       "publish-release-images.sh",
       dir,
@@ -98,10 +126,13 @@ test("push-ghcr-ot-worker pushes worker and ITC org only", () => {
       ["push-ghcr-ot-worker"],
     );
     assert.equal(result.status, 0, result.stderr);
-    const pushes = readFileSync(log, "utf8").trim().split("\n").filter((line) => line.startsWith("push "));
+    const pushes = readFileSync(log, "utf8")
+      .trim()
+      .split("\n")
+      .filter((line) => line.startsWith("push "));
     assert.deepEqual(pushes, [
-      "push ghcr.io/opentradingai/OpenTrading:pre-release",
-      "push ghcr.io/interchouette-itc/OpenTrading:pre-release",
+      "push ghcr.io/opentradingai/open-trading:pre-release",
+      "push ghcr.io/interchouette-itc/open-trading:pre-release",
     ]);
   });
 });

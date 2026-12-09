@@ -13,8 +13,8 @@ SQL_NAME=open-trading-sql
 # Local / ad-hoc REGISTRY override (compose, ci-container). Hub publish uses HUB_IMAGE.
 REGISTRY ?= gregoshop
 TAG ?= latest
-# Container package name on Hub and GHCR (never lowercase open-trading).
-IMAGE_NAME ?= OpenTrading
+# Container image repository (Docker requires lowercase). Product/repo name stays OpenTrading.
+IMAGE_NAME ?= open-trading
 APP_IMAGE = $(REGISTRY)/$(IMAGE_NAME)
 # Rolling tip image (hosted demo). Stable SemVer + `:latest` come from the Release workflow.
 TIP_TAG ?= pre-release

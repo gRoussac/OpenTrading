@@ -37,7 +37,7 @@ env:
 
 jobs:
   build-push-dev:
-    name: Build and push OpenTrading:pre-release
+    name: Build and push open-trading:pre-release
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -69,7 +69,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      - name: Push tip to ghcr.io/open-trading-ai/OpenTrading
+      - name: Push tip to ghcr.io/open-trading-ai/open-trading
         run: make docker-push-dev-ghcr-ot
 
       - name: Log in to Docker Hub
@@ -120,10 +120,10 @@ jobs:
           notes="Rolling pre-release from \`dev\` @ \`${SHA:0:7}\` (product ${version}).
 
           Images:
-          - \`ghcr.io/open-trading-ai/OpenTrading:pre-release\`
-          - \`ghcr.io/opentradingai/OpenTrading:pre-release\`
-          - \`ghcr.io/interchouette-itc/OpenTrading:pre-release\`
-          - \`interchouette/OpenTrading:pre-release\` (Hub)
+          - \`ghcr.io/open-trading-ai/open-trading:pre-release\`
+          - \`ghcr.io/opentradingai/open-trading:pre-release\`
+          - \`ghcr.io/interchouette-itc/open-trading:pre-release\`
+          - \`interchouette/open-trading:pre-release\` (Hub)
 
           Mutable tip — moved on each tip-image run. Desktop + MCP assets: dispatch \`release-pre-release\`.
           Stable SemVer + \`:latest\`: Release workflow on \`v*\`."

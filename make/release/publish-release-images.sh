@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Interchouette-ITC
 # SPDX-License-Identifier: BUSL-1.1
 #
-# Build the all-in-one image and tag/push OpenTrading to Hub + product GHCR +
+# Build the all-in-one image and tag/push open-trading to Hub + product GHCR +
 # OpenTradingAI worker + Interchouette-ITC org.
 # Usage: publish-release-images.sh [all|build|push-hub|push-ghcr-ot|push-ghcr-ot-worker]
 #   all (default): build, tag, and push every destination (tests / single-login).
@@ -13,7 +13,7 @@ set -euo pipefail
 DOCKER_USERNAME="${DOCKER_USERNAME:-interchouette}"
 : "${VERSION:?VERSION is required}"
 : "${CHANNEL:?CHANNEL is required}"
-IMAGE_NAME="${IMAGE_NAME:-OpenTrading}"
+IMAGE_NAME="${IMAGE_NAME:-open-trading}"
 ACTION="${1:-all}"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $VERSION" >&2; exit 1; }
 case "$CHANNEL" in

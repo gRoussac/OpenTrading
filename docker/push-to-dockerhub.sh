@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REGISTRY="${REGISTRY:-interchouette}"
-IMAGE_NAME="${IMAGE_NAME:-OpenTrading}"
+IMAGE_NAME="${IMAGE_NAME:-open-trading}"
 TAG="${1:-latest}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

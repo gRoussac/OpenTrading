@@ -4,7 +4,7 @@
 services:
   open-trading:
     container_name: open-trading
-    image: ${REGISTRY:-gregoshop}/${IMAGE_NAME:-OpenTrading}:${TAG:-latest}
+    image: ${REGISTRY:-gregoshop}/${IMAGE_NAME:-open-trading}:${TAG:-latest}
     build:
       context: .
       dockerfile: docker/Dockerfile
