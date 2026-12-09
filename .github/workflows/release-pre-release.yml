@@ -1,0 +1,277 @@
+# Copyright (c) 2026 Interchouette-ITC
+# SPDX-License-Identifier: BUSL-1.1
+#
+# Manual rolling pre-release: desktop + MCP assets on the mutable `pre-release`
+# GitHub Release, and refresh OpenTrading:pre-release images.
+name: release-pre-release
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release-pre-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SCARF_ANALYTICS: "false"
+  CARGO_TERM_COLOR: always
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  RELEASE_TAG: pre-release
+
+jobs:
+  prepare:
+    name: Validate tip artefacts
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.prepare.outputs.version }}
+    steps:
+      - name: Require dev
+        if: github.ref != 'refs/heads/dev'
+        run: |
+          echo "release-pre-release only runs on dev (got ${{ github.ref }})"
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Version surfaces agree
+        id: prepare
+        run: |
+          set -euo pipefail
+          version="$(awk '/^\[workspace\.package\]/{found=1; next} found && /^version = /{gsub(/"/, "", $3); print $3; exit}' backend/Cargo.toml)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $version" >&2; exit 1; }
+          node make/version/version-check.mjs "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: prepare
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  desktop:
+    name: ${{ matrix.shell }} / ${{ matrix.platform }}
+    needs: [prepare, ci]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    env:
+      CI_RELEASE: "1"
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [electron, tauri]
+        platform: [linux-x64, windows-x64, macos-arm64]
+        include:
+          - platform: linux-x64
+            os: ubuntu-latest
+          - platform: windows-x64
+            os: windows-latest
+          - platform: macos-arm64
+            os: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfuse2 rpm libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            desktop/electron/package-lock.json
+            desktop/tauri/package-lock.json
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            backend
+            wasm
+            desktop/tauri/src-tauri
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --locked
+      - name: Build Electron
+        if: matrix.shell == 'electron'
+        shell: bash
+        run: bash desktop/scripts/ci-build.sh --publish never
+      - name: Build Tauri
+        if: matrix.shell == 'tauri'
+        shell: bash
+        run: bash desktop/scripts/tauri-ci-build.sh
+      - name: Collect and verify assets
+        shell: bash
+        env:
+          DESKTOP_SHELL: ${{ matrix.shell }}
+          PLATFORM: ${{ matrix.platform }}
+        run: bash make/release/collect-release-assets.sh
+      - uses: actions/attest-build-provenance@v4
+        if: github.event.repository.private == false
+        with:
+          subject-path: release-assets/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.shell }}-${{ matrix.platform }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  mcp:
+    name: MCP linux-x64
+    needs: [prepare, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@nightly
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+      - name: Package MCP
+        env:
+          CHANNEL: pre-release
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: bash make/release/package-mcp.sh
+      - uses: actions/attest-build-provenance@v4
+        if: github.event.repository.private == false
+        with:
+          subject-path: release-assets/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mcp-linux-x64
+          path: release-assets/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish pre-release assets and images
+    needs: [prepare, ci, desktop, mcp]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+      GHCR_USERNAME_OT: ${{ secrets.GHCR_USERNAME_OT }}
+      GHCR_PAT_OT: ${{ secrets.GHCR_PAT_OT }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Download Electron assets
+        uses: actions/download-artifact@v8
+        with:
+          pattern: electron-*
+          path: downloaded
+      - name: Download Tauri assets
+        uses: actions/download-artifact@v8
+        with:
+          pattern: tauri-*
+          path: downloaded
+      - name: Download MCP assets
+        uses: actions/download-artifact@v8
+        with:
+          name: mcp-linux-x64
+          path: downloaded/mcp
+      - name: Assemble assets and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir release-assets
+          while IFS= read -r -d '' file; do
+            name="$(basename "$file")"
+            [[ ! -e "release-assets/$name" ]] || { echo "Duplicate release asset: $name" >&2; exit 1; }
+            cp "$file" "release-assets/$name"
+          done < <(find downloaded -type f -print0)
+          (cd release-assets && sha256sum ./* > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - name: Move pre-release tag and replace assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f "$RELEASE_TAG" "$SHA"
+          git push -f origin "refs/tags/$RELEASE_TAG"
+          notes="Rolling pre-release from \`dev\` @ \`${SHA:0:7}\` (product ${VERSION}).
+
+          Desktop and MCP assets on this release are mutable. Installers are unsigned.
+          Images: \`ghcr.io/open-trading-ai/OpenTrading:pre-release\` and mirrors."
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --prerelease --latest=false --title "pre-release" --notes "$notes"
+            assets="$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')"
+            while IFS= read -r asset; do
+              [[ -z "$asset" ]] || gh release delete-asset "$RELEASE_TAG" "$asset" --yes
+            done <<< "$assets"
+          else
+            gh release create "$RELEASE_TAG" --prerelease --latest=false --title "pre-release" --notes "$notes"
+          fi
+          gh release upload "$RELEASE_TAG" release-assets/* --clobber
+      - uses: docker/setup-buildx-action@v4
+      - name: Build release image tags
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: pre-release
+        run: bash make/release/publish-release-images.sh build
+      - name: Log in to Docker Hub
+        if: env.DOCKER_USERNAME != '' && env.DOCKER_PASSWORD != ''
+        uses: docker/login-action@v4
+        with:
+          username: ${{ env.DOCKER_USERNAME }}
+          password: ${{ env.DOCKER_PASSWORD }}
+      - name: Push Hub
+        if: env.DOCKER_USERNAME != '' && env.DOCKER_PASSWORD != ''
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: pre-release
+        run: bash make/release/publish-release-images.sh push-hub
+      - name: Log in to GHCR (product org)
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push product org GHCR
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: pre-release
+        run: bash make/release/publish-release-images.sh push-ghcr-ot
+      - name: Log in to GHCR (OpenTradingAI)
+        if: env.GHCR_USERNAME_OT != '' && env.GHCR_PAT_OT != ''
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ env.GHCR_USERNAME_OT }}
+          password: ${{ env.GHCR_PAT_OT }}
+      - name: Push OpenTradingAI and Interchouette-ITC
+        if: env.GHCR_USERNAME_OT != '' && env.GHCR_PAT_OT != ''
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: pre-release
+        run: bash make/release/publish-release-images.sh push-ghcr-ot-worker

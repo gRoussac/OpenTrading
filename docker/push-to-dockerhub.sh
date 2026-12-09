@@ -4,7 +4,8 @@
 
 set -euo pipefail
 
-REGISTRY="${REGISTRY:-gregoshop}"
+REGISTRY="${REGISTRY:-interchouette}"
+IMAGE_NAME="${IMAGE_NAME:-OpenTrading}"
 TAG="${1:-latest}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,13 +13,13 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 cd "${REPO_ROOT}"
 
-echo "==> Building ${REGISTRY}/open-trading:${TAG}"
-make docker-build TAG="${TAG}" REGISTRY="${REGISTRY}"
+echo "==> Building ${REGISTRY}/${IMAGE_NAME}:${TAG}"
+make docker-build TAG="${TAG}" REGISTRY="${REGISTRY}" IMAGE_NAME="${IMAGE_NAME}"
 
 echo "==> Logging in to Docker Hub (skip if already logged in)"
 docker login || { echo "Docker login failed"; exit 1; }
 
-image="${REGISTRY}/open-trading:${TAG}"
+image="${REGISTRY}/${IMAGE_NAME}:${TAG}"
 echo "==> Pushing ${image}"
 docker push "${image}"
 

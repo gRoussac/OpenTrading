@@ -2,9 +2,8 @@
 # SPDX-License-Identifier: BUSL-1.1
 #
 # Rolling tip image for hosted demo and day-to-day pulls.
-# Tag/Release name: `pre-release` (mutable). Stable SemVer + `:latest` stay on Release.
-# Org GHCR uses GITHUB_TOKEN (no Actions secrets required). Hub tip push is Make-only
-# until DOCKER_* secrets are configured for a follow-up job.
+# Tag/Release name: `pre-release` (mutable). Package name: OpenTrading.
+# Product org GHCR uses GITHUB_TOKEN. Hub and OpenTradingAI/ITC use repo secrets.
 name: docker-build-push-dev
 
 on:
@@ -38,9 +37,14 @@ env:
 
 jobs:
   build-push-dev:
-    name: Build and push open-trading:pre-release
+    name: Build and push OpenTrading:pre-release
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+      GHCR_USERNAME_OT: ${{ secrets.GHCR_USERNAME_OT }}
+      GHCR_PAT_OT: ${{ secrets.GHCR_PAT_OT }}
     steps:
       - name: Require dev
         if: github.ref != 'refs/heads/dev'
@@ -58,15 +62,48 @@ jobs:
       - name: Build tip image
         run: make docker-build-dev
 
-      - name: Log in to GHCR (org via GITHUB_TOKEN)
+      - name: Log in to GHCR (product org via GITHUB_TOKEN)
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      - name: Push tip to ghcr.io/open-trading-ai
+      - name: Push tip to ghcr.io/open-trading-ai/OpenTrading
         run: make docker-push-dev-ghcr-ot
+
+      - name: Log in to Docker Hub
+        if: env.DOCKER_USERNAME != '' && env.DOCKER_PASSWORD != ''
+        uses: docker/login-action@v4
+        with:
+          username: ${{ env.DOCKER_USERNAME }}
+          password: ${{ env.DOCKER_PASSWORD }}
+
+      - name: Push tip to Docker Hub
+        if: env.DOCKER_USERNAME != '' && env.DOCKER_PASSWORD != ''
+        run: make docker-push-dev-hub
+
+      - name: Skip Docker Hub
+        if: env.DOCKER_USERNAME == '' || env.DOCKER_PASSWORD == ''
+        run: echo "DOCKER_* secrets missing; skipped Hub tip push"
+
+      - name: Log in to GHCR (OpenTradingAI)
+        if: env.GHCR_USERNAME_OT != '' && env.GHCR_PAT_OT != ''
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ env.GHCR_USERNAME_OT }}
+          password: ${{ env.GHCR_PAT_OT }}
+
+      - name: Push tip to OpenTradingAI and Interchouette-ITC
+        if: env.GHCR_USERNAME_OT != '' && env.GHCR_PAT_OT != ''
+        run: |
+          make docker-push-dev-ghcr-ot-worker
+          make docker-push-dev-ghcr-itc-org
+
+      - name: Skip OpenTradingAI / ITC GHCR
+        if: env.GHCR_USERNAME_OT == '' || env.GHCR_PAT_OT == ''
+        run: echo "GHCR_*_OT secrets missing; skipped opentradingai and interchouette-itc tip pushes"
 
       - name: Move mutable pre-release tag and GitHub Release
         env:
@@ -82,10 +119,14 @@ jobs:
           git push -f origin "refs/tags/$RELEASE_TAG"
           notes="Rolling pre-release from \`dev\` @ \`${SHA:0:7}\` (product ${version}).
 
-          Image: \`ghcr.io/open-trading-ai/open-trading:pre-release\`
+          Images:
+          - \`ghcr.io/open-trading-ai/OpenTrading:pre-release\`
+          - \`ghcr.io/opentradingai/OpenTrading:pre-release\`
+          - \`ghcr.io/interchouette-itc/OpenTrading:pre-release\`
+          - \`interchouette/OpenTrading:pre-release\` (Hub)
 
-          Mutable tip — moved on each \`docker-build-push-dev\` run. Not versioned.
-          Stable desktop + \`:latest\`: Release workflow."
+          Mutable tip — moved on each tip-image run. Desktop + MCP assets: dispatch \`release-pre-release\`.
+          Stable SemVer + \`:latest\`: Release workflow on \`v*\`."
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release edit "$RELEASE_TAG" --prerelease --latest=false --title "pre-release" --notes "$notes"
           else

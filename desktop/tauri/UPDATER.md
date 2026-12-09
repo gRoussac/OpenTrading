@@ -11,7 +11,7 @@ a newer `latest.yml` is found the installer is downloaded and applied in the
 background.
 
 Artifacts are named **`OpenTrading-*`** (AppImage, .deb, NSIS .exe, .dmg/.zip) and
-are uploaded to the same `release-v*` tag that triggers the workflow.
+are uploaded to the same `v*` tag that triggers the workflow.
 
 ## Tauri (next step — not yet wired)
 
@@ -36,7 +36,7 @@ Steps to enable Tauri auto-update:
 
 ## Shared release tag
 
-Both Electron and Tauri assets ship from the **same `release-v*` tag**.
+Both Electron and Tauri assets ship from the **same `v*` tag**.
 Artifacts are named distinctly so they coexist on the same GitHub Release:
 
 | Packager | Artifact pattern |

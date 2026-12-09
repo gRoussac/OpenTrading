@@ -76,10 +76,11 @@ show_version() {
   version="$(get_canonical_version)"
   echo "Current version: $version"
   echo ""
-  echo "Suggested GitHub Release tags:"
-  echo "  release-v${version}"
+  echo "Suggested GitHub Release tag:"
+  echo "  v${version}"
   echo ""
-  echo "Create a GitHub Release with this tag (Tag field, not title only)."
+  echo "Signed tag: make release-tag && git push origin v${version}"
+  echo "Then publish a non-prerelease GitHub Release for that tag."
 }
 
 usage() {

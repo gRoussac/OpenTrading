@@ -5,11 +5,12 @@
 
 ## Unreleased
 
+- Release system: container package `OpenTrading`, tip channel `pre-release`
+  (image + optional desktop/MCP artefacts), stable tags `vX.Y.Z`, signed-tag
+  gate, multi-registry Hub / product GHCR / OpenTradingAI / Interchouette-ITC.
 - Split Make commands into focused includes and protect authored documentation
   and the committed WASM package from `make clean`.
 - Expand Cargo CI to cover the backend, WASM and Tauri Rust projects.
-- Add mutable development previews and versioned release publishing to Docker
-  Hub and the configured GHCR namespaces, with desktop checksums.
 - Fix container build dependencies and startup defaults, and add an isolated
   container health smoke test.
 - Add development, release and security documentation.

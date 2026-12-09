@@ -64,9 +64,11 @@ from the product repo root (see the MCP crate README).
 | `make docker-push`                                                | Push that image; requires registry authentication                 |
 | `make docker-help`                                                | List tip-image targets (`:pre-release`)                           |
 | `make docker-build-dev`                                           | Build tip image and tag Hub + GHCR namespaces                     |
-| `make docker-push-dev-ghcr-ot`                                    | Push tip to `ghcr.io/open-trading-ai/open-trading` (hosted demo)  |
+| `make docker-push-dev-ghcr-ot`                                    | Push tip to `ghcr.io/open-trading-ai/OpenTrading` (hosted demo)  |
+| `make docker-push-dev-ghcr-ot-worker`                             | Push tip to `ghcr.io/opentradingai/OpenTrading`                  |
+| `make docker-push-dev-ghcr-itc-org`                               | Push tip to `ghcr.io/interchouette-itc/OpenTrading`              |
+| `make release-check` / `release-tag` / `release-tag-verify`       | Gate versions/CHANGELOG; create or verify signed `vX.Y.Z` tag    |
 | `make docker-push-dev-hub`                                        | Push tip to Docker Hub (needs Hub login)                          |
-| `make docker-push-dev-ghcr-personal` / `docker-push-dev-ghcr-itc` | Push tip to mirror GHCR namespaces                                |
 | `make desktop-dev` / `make tauri-dev`                             | Build assets and start a desktop shell; start Hybrid data first   |
 | `make desktop-electron` / `make desktop-tauri`                    | Package the corresponding desktop application                     |
 | `make pack`                                                       | Rebuild `wasm/pkg/`; requires `wasm-pack` and the WASM target     |

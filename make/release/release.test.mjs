@@ -19,8 +19,8 @@ function fixture(run) {
   }
 }
 
-function invoke(script, cwd, env) {
-  return spawnSync("bash", [join(root, "make", "release", script)], {
+function invoke(script, cwd, env, args = []) {
+  return spawnSync("bash", [join(root, "make", "release", script), ...args], {
     cwd,
     env: { ...process.env, ...env },
     encoding: "utf8",
@@ -45,8 +45,8 @@ test("collects expected Linux assets and rejects a missing package", () => {
   });
 });
 
-for (const channel of ["stable", "preview"]) {
-  test(`${channel} image tags go to all five registries`, () => {
+for (const channel of ["stable", "pre-release"]) {
+  test(`${channel} image tags go to four registries`, () => {
     fixture((dir) => {
       const bin = join(dir, "bin");
       const log = join(dir, "docker.log");
@@ -62,17 +62,46 @@ for (const channel of ["stable", "preview"]) {
       assert.equal(result.status, 0, result.stderr);
       const calls = readFileSync(log, "utf8").trim().split("\n");
       const pushes = calls.filter((line) => line.startsWith("push "));
-      assert.equal(pushes.length, channel === "stable" ? 10 : 5);
+      const expectedTag = channel === "stable" ? "1.2.3" : "pre-release";
+      assert.equal(pushes.length, channel === "stable" ? 8 : 4);
       for (const image of [
-        "example/open-trading",
-        "ghcr.io/groussac/open-trading",
-        "ghcr.io/open-trading-ai/open-trading",
-        "ghcr.io/interchouette-itc/open-trading",
-        "ghcr.io/opentradingai/open-trading",
+        "example/OpenTrading",
+        "ghcr.io/open-trading-ai/OpenTrading",
+        "ghcr.io/opentradingai/OpenTrading",
+        "ghcr.io/interchouette-itc/OpenTrading",
       ]) {
-        assert.ok(pushes.includes(`push ${image}:${channel === "stable" ? "1.2.3" : "dev-preview"}`));
+        assert.ok(pushes.includes(`push ${image}:${expectedTag}`));
         assert.equal(pushes.includes(`push ${image}:latest`), channel === "stable");
       }
+      assert.equal(pushes.some((line) => line.includes("groussac")), false);
+      assert.equal(pushes.some((line) => line.includes("/interchouette/")), false);
     });
   });
 }
+
+test("push-ghcr-ot-worker pushes worker and ITC org only", () => {
+  fixture((dir) => {
+    const bin = join(dir, "bin");
+    const log = join(dir, "docker.log");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "docker"), '#!/bin/sh\nprintf "%s\\n" "$*" >> "$DOCKER_LOG"\n', { mode: 0o755 });
+    const result = invoke(
+      "publish-release-images.sh",
+      dir,
+      {
+        PATH: `${bin}:${process.env.PATH}`,
+        DOCKER_LOG: log,
+        DOCKER_USERNAME: "example",
+        VERSION: "1.2.3",
+        CHANNEL: "pre-release",
+      },
+      ["push-ghcr-ot-worker"],
+    );
+    assert.equal(result.status, 0, result.stderr);
+    const pushes = readFileSync(log, "utf8").trim().split("\n").filter((line) => line.startsWith("push "));
+    assert.deepEqual(pushes, [
+      "push ghcr.io/opentradingai/OpenTrading:pre-release",
+      "push ghcr.io/interchouette-itc/OpenTrading:pre-release",
+    ]);
+  });
+});

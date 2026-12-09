@@ -51,6 +51,7 @@ for (const dir of ["frontend", "desktop/electron", "desktop/tauri"]) {
   checks.push([`${dir}/package-lock.json`, lock.version]);
   checks.push([`${dir}/package-lock.json packages root`, lock.packages?.[""]?.version]);
 }
+checks.push(["legal/package.json", json("legal/package.json").version]);
 let failed = false;
 for (const [label, actual] of checks) {
   if (actual !== expected) {

@@ -1,24 +1,20 @@
 # Copyright (c) 2026 Interchouette-ITC
 # SPDX-License-Identifier: BUSL-1.1
-
+#
+# Stable release only: signed tag vX.Y.Z, full CI, desktop + MCP assets,
+# OpenTrading :version + :latest on Hub and GHCR destinations.
 name: Release
 
 on:
   release:
     types: [published]
   workflow_dispatch:
-    inputs:
-      channel:
-        description: "Stable: run from a release tag. Preview: run from dev."
-        type: choice
-        options: [stable, preview]
-        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.event_name == 'release' && github.event.release.tag_name || inputs.channel == 'preview' && 'preview' || github.ref }}
+  group: release-${{ github.event_name == 'release' && github.event.release.tag_name || github.ref }}
   cancel-in-progress: false
 
 env:
@@ -29,46 +25,52 @@ env:
 jobs:
   prepare:
     if: github.event_name != 'release' || !github.event.release.prerelease
-    name: Validate release
+    name: Validate stable release
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.prepare.outputs.tag }}
       version: ${{ steps.prepare.outputs.version }}
-      channel: ${{ steps.prepare.outputs.channel }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
-      - name: Validate channel, release and versions
+      - name: Validate tag, signature, versions, changelog
         id: prepare
         shell: bash
         env:
           EVENT: ${{ github.event_name }}
-          INPUT_CHANNEL: ${{ inputs.channel }}
           REF: ${{ github.ref }}
           REF_NAME: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_ALLOWED_SIGNERS: ${{ secrets.RELEASE_ALLOWED_SIGNERS }}
         run: |
           set -euo pipefail
           version="$(awk '/^\[workspace\.package\]/{found=1; next} found && /^version = /{gsub(/"/, "", $3); print $3; exit}' backend/Cargo.toml)"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $version" >&2; exit 1; }
+          tag="v${version}"
+          [[ "$REF" == "refs/tags/$tag" ]] || { echo "Select tag $tag, got $REF" >&2; exit 1; }
+          tag_commit="$(git rev-list -n 1 "$tag")"
+          [[ "$tag_commit" == "$SHA" ]] || { echo "Tag $tag points to $tag_commit, run is $SHA" >&2; exit 1; }
           node make/version/version-check.mjs "$version"
-          if [[ "$EVENT" == release || "$INPUT_CHANNEL" == stable ]]; then
-            channel=stable
-            tag="release-v${version}"
-            [[ "$REF" == "refs/tags/$tag" ]] || { echo "Select tag $tag, got $REF" >&2; exit 1; }
-            state="$(gh release view "$tag" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"')"
-            [[ "$state" == "false false" ]] || { echo "Stable release must already be published and not a pre-release" >&2; exit 1; }
-          else
-            channel=preview
-            tag=dev-preview
-            [[ "$REF" == refs/heads/dev ]] || { echo "Preview must run from dev, got $REF" >&2; exit 1; }
+          grep -Fq "## [${version}]" docs/CHANGELOG.md || { echo "docs/CHANGELOG.md missing ## [${version}]" >&2; exit 1; }
+          if [[ -n "${RELEASE_ALLOWED_SIGNERS:-}" ]]; then
+            mkdir -p "$HOME/.config/git"
+            printf '%s\n' "$RELEASE_ALLOWED_SIGNERS" > "$HOME/.config/git/allowed_signers"
+            git config --global gpg.ssh.allowedSignersFile "$HOME/.config/git/allowed_signers"
           fi
-          echo "channel=$channel" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          git verify-tag "$tag" || {
+            echo "Tag $tag must be a signed annotated tag (git verify-tag failed)." >&2
+            echo "Set secret RELEASE_ALLOWED_SIGNERS for SSH signatures, or use a GPG-signed tag." >&2
+            exit 1
+          }
+          state="$(gh release view "$tag" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"')"
+          [[ "$state" == "false false" ]] || { echo "Stable release must already be published and not a pre-release" >&2; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   ci:
     needs: prepare
@@ -152,13 +154,47 @@ jobs:
           path: release-assets/*
           if-no-files-found: error
 
+  mcp:
+    name: MCP linux-x64
+    needs: [prepare, ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@nightly
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+      - name: Package MCP
+        env:
+          CHANNEL: stable
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: bash make/release/package-mcp.sh
+      - uses: actions/attest-build-provenance@v4
+        if: github.event.repository.private == false
+        with:
+          subject-path: release-assets/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mcp-linux-x64
+          path: release-assets/*
+          if-no-files-found: error
+
   publish:
     name: Publish assets and images
-    needs: [prepare, ci, desktop]
+    needs: [prepare, ci, desktop, mcp]
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
       contents: write
+      packages: write
       id-token: write
       attestations: write
     steps:
@@ -176,8 +212,12 @@ jobs:
         with:
           pattern: tauri-*
           path: downloaded
+      - name: Download MCP assets
+        uses: actions/download-artifact@v8
+        with:
+          name: mcp-linux-x64
+          path: downloaded/mcp
       - name: Confirm stable tag still points to this commit
-        if: needs.prepare.outputs.channel == 'stable'
         env:
           TAG: ${{ needs.prepare.outputs.tag }}
           SHA: ${{ github.sha }}
@@ -196,28 +236,6 @@ jobs:
             cp "$file" "release-assets/$name"
           done < <(find downloaded -type f -print0)
           (cd release-assets && sha256sum ./* > SHA256SUMS && sha256sum -c SHA256SUMS)
-      - name: Prepare mutable preview release
-        if: needs.prepare.outputs.channel == 'preview'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -f dev-preview "$SHA"
-          git push -f origin refs/tags/dev-preview
-          notes="Rolling preview of dev at commit ${SHA}. This release and its assets are mutable. Desktop builds are unsigned."
-          if gh release view dev-preview >/dev/null 2>&1; then
-            gh release edit dev-preview --prerelease --latest=false --title "Development preview" --notes "$notes"
-            assets="$(gh release view dev-preview --json assets --jq '.assets[].name')"
-            while IFS= read -r asset; do
-              [[ -z "$asset" ]] || gh release delete-asset dev-preview "$asset" --yes
-            done <<< "$assets"
-          else
-            gh release create dev-preview --prerelease --latest=false --title "Development preview" --notes "$notes"
-          fi
       - name: Upload assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -225,20 +243,44 @@ jobs:
           TAG: ${{ needs.prepare.outputs.tag }}
         run: gh release upload "$TAG" release-assets/* --clobber
       - uses: docker/setup-buildx-action@v4
+      - name: Build release image tags
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: stable
+        run: bash make/release/publish-release-images.sh build
       - name: Log in to Docker Hub
         uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
-      - name: Log in to GHCR
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ vars.GHCR_USERNAME }}
-          password: ${{ secrets.GHCR_TOKEN }}
-      - name: Build and publish Docker images
+      - name: Push Hub
         env:
           DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
           VERSION: ${{ needs.prepare.outputs.version }}
-          CHANNEL: ${{ needs.prepare.outputs.channel }}
-        run: bash make/release/publish-release-images.sh
+          CHANNEL: stable
+        run: bash make/release/publish-release-images.sh push-hub
+      - name: Log in to GHCR (product org)
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push product org GHCR
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: stable
+        run: bash make/release/publish-release-images.sh push-ghcr-ot
+      - name: Log in to GHCR (OpenTradingAI)
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ secrets.GHCR_USERNAME_OT }}
+          password: ${{ secrets.GHCR_PAT_OT }}
+      - name: Push OpenTradingAI and Interchouette-ITC
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CHANNEL: stable
+        run: bash make/release/publish-release-images.sh push-ghcr-ot-worker

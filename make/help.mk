@@ -31,7 +31,8 @@ help:
 	  '  docker-help                       List tip-image Make targets' \
 	  '  docker-build / docker-push        Build / push REGISTRY/TAG' \
 	  '  docker-build-dev                  Build tip (:pre-release) for all registries' \
-	  '  docker-push-dev-ghcr-ot / -hub / -ghcr-personal / -ghcr-itc' \
-	  '  version-show / version-set VERSION=x.y.z' \
+	  '  docker-push-dev-hub / -ghcr-ot / -ghcr-ot-worker / -ghcr-itc-org' \
+	  '  version-show / version-set VERSION=x.y.z / version-bump-*' \
+	  '  release-check / release-tag / release-tag-verify / test-release' \
 	  '' \
-	  'Guides: docs/README.md, docs/DEVELOPMENT.md, docs/MAKE.md, docs/DATABASE.md'
+	  'Guides: docs/README.md, docs/DEVELOPMENT.md, docs/MAKE.md, docs/RELEASING.md'
