@@ -4,7 +4,7 @@
 DESKTOP_DIR = desktop/electron
 DESKTOP_BINARIES = $(DESKTOP_DIR)/binaries
 TAURI_DIR = desktop/tauri
-POSTGRES_VERSION ?= 18.7.0
+POSTGRES_VERSION ?= 19.0.0
 DESKTOP_PG_TEMPLATE_STAMP = $(DESKTOP_BINARIES)/.postgres-template.stamp
 RUST_DEBUG = backend/target/debug
 RUST_RELEASE = backend/target/release
